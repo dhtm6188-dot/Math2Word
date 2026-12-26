@@ -6,6 +6,8 @@
 
 **双授权模式**　遵守 [AGPL 第 3 版](LICENSE) 即可免许可费使用。如需在闭源产品或在线服务中使用本项目且无法履行相应开源义务，请查看[商业授权说明](COMMERCIAL.md)。
 
+**界面语言**　首次打开时，中文浏览器默认显示简体中文，其他浏览器默认显示英文。点击右上角的 **English** 或 **中文** 即可切换。浏览器会记住选择，已输入的正文和公式保持原样。
+
 ![预览一元线性回归公式并导出 Word](docs/workspace.png)
 
 ## 本地启动
@@ -98,6 +100,7 @@ python app.py
 
 ```sh
 node tests/parser.cjs
+node tests/i18n.cjs
 python -m unittest discover -s tests -v
 ```
 

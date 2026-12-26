@@ -18,6 +18,7 @@ Math2Word 提供 [AGPL-3.0-only](LICENSE) 和[单独的商业授权](COMMERCIAL.
 
 ```sh
 node tests/parser.cjs
+node tests/i18n.cjs
 python -m unittest discover -s tests -v
 ```
 

@@ -385,7 +385,7 @@ function sourceDocument(value) {
             unresolved.push(token.value);
             blocks.push({
                 type: 'formula_text',
-                text: token.value || '未转换公式'
+                text: token.value
             });
             formulas++;
             continue

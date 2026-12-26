@@ -4,11 +4,13 @@
 
 Turn prose and LaTeX into a Word document with **editable equations**. Paste a derivation, preview the math in your browser and download a DOCX. Text conversion runs locally without a login or API key. Connect Mathpix or your own vision model to transcribe screenshots, with an optional second pass.
 
-![An example regression derivation with inline math and numbered equations](docs/workspace.png)
+**Interface language** · Chinese browsers start in Simplified Chinese. Other browsers start in English. Select **English** or **中文** at the top right to switch without reloading. Your browser remembers your choice. Switching languages leaves your own text and equations unchanged.
+
+![An example regression derivation with inline math and numbered equations](docs/workspace-en.png)
 
 ## Quick start
 
-Use Python 3.11 and a recent browser. The first install needs internet access. The Python dependencies include a Pandoc binary. No Word installation, TeX distribution or Node.js runtime is required to run the app. The interface is currently in Chinese.
+Use Python 3.11 and a recent browser. The first install needs internet access. The Python dependencies include a Pandoc binary. No Word installation, TeX distribution or Node.js runtime is required to run the app.
 
 ### macOS and Linux
 
@@ -27,7 +29,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-Open [the local workspace](http://127.0.0.1:8765/). Click **导出 Word** to export the sample or **清空** to clear it. Use Ctrl+C in your terminal to stop the server. Keep the development server on your own machine.
+Open [the local workspace](http://127.0.0.1:8765/). Click **Export to Word** to export the sample or **Clear** to clear it. Use Ctrl+C in your terminal to stop the server. Keep the development server on your own machine.
 
 ## Try a derivation
 
@@ -44,29 +46,29 @@ The editor accepts up to 30,000 characters per document and 12,000 per equation.
 
 ## Image recognition with your own credentials
 
-Open **API 设置** at the top right. Pick a provider, optionally enable **二次核验** (second pass), then click **应用设置**. Applying settings makes no external request. Each optional connection test submits one built-in equation image after confirmation and may incur a charge.
+Open **API settings** at the top right. Pick a provider, optionally enable **Second pass**, then click **Apply settings**. Applying settings makes no external request. Each optional connection test submits one built-in equation image after confirmation and may incur a charge.
 
 | Option | Credentials and protocol |
 | --- | --- |
 | Mathpix | Enter your App ID and App Key. The endpoint is fixed to [Mathpix v3/text](https://docs.mathpix.com/reference/post-v3-text). |
-| 自定义视觉模型 (custom vision) | Enter the full Chat Completions URL, model ID and API key. The endpoint must accept an inline PNG in an `image_url` part and return non-streaming text. Leave the key blank for services without authentication. |
-| 环境变量 (environment) | Available when a vision endpoint and model were configured at startup. |
+| Custom vision model | Enter the full Chat Completions URL, model ID and API key. The endpoint must accept an inline PNG in an `image_url` part and return non-streaming text. Leave the key blank for services without authentication. |
+| Environment | Available when a vision endpoint and model were configured at startup. |
 
 Use HTTPS for remote services. Enter the full endpoint path, without credentials or query parameters. Changing the address clears the associated key field.
 
-![Settings for Mathpix and a separate vision reviewer](docs/api-settings.png)
+![Settings for Mathpix and a separate vision reviewer](docs/api-settings-en.png)
 
-Select **图片识别** to paste, drop or choose a PNG, JPEG or WebP file up to 10 MB and 20 megapixels. Check the listed destinations before starting recognition. Images are re-encoded and resized as needed. Large images for Mathpix receive additional compression. Accepted results replace the sample or append to your document.
+Select **Image OCR** to paste, drop or choose a PNG, JPEG or WebP file up to 10 MB and 20 megapixels. Check the listed destinations before starting recognition. Images are re-encoded and resized as needed. Large images for Mathpix receive additional compression. Accepted results replace the sample or append to your document.
 
 ### Second pass
 
 Off by default. After a successful first pass, the reviewer receives the prepared image and that image's transcription. Mathpix requires a separate vision reviewer. For a custom vision service, you can reuse it or choose another model. Each call can incur fees.
 
-Click the image to enlarge it. Compare the two versions and choose **采用初稿** (initial) or **采用核验版** (reviewed). If review fails, keep the initial text or click **仅重试核验** to repeat only the second request. Agreement does not guarantee accuracy.
+Click the image to enlarge it. Compare the two versions and choose **Use draft** or **Use reviewed text**. If review fails, keep the initial text or click **Retry review only** to repeat only the second request. Agreement does not guarantee accuracy.
 
 ### Credentials and privacy
 
-Settings entered in the UI live in the current tab's memory. Refresh, close the page or click **清除页面配置** to clear them. The app does not persist those keys in browser storage or files. On each test or recognition request, the browser sends only the relevant configuration to your local Python server, which contacts the selected provider. Use trusted endpoints and a trusted local installation. Existing editor content is not included. Check provider retention policies and fees before sending private material.
+Settings entered in the UI live in the current tab's memory. Refresh, close the page or click **Clear settings** to clear them. The app does not persist those keys in browser storage or files. On each test or recognition request, the browser sends only the relevant configuration to your local Python server, which contacts the selected provider. Use trusted endpoints and a trusted local installation. Existing editor content is not included. Check provider retention policies and fees before sending private material.
 
 For an optional startup default, use the following environment variables. If needed, set `M2W_OCR_KEY` separately. The environment key stays bound to its configured endpoint and is never sent to the browser. Clearing page settings does not unset environment variables. Reloading restores the environment default.
 

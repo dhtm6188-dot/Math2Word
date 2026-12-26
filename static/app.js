@@ -4,7 +4,8 @@
 
 "use strict";
 const $ = id => document.getElementById(id);
-const sample = String.raw`一元线性回归
+const {t} = i18n;
+const samples = {zh: String.raw`一元线性回归
 
 设观测值为 $(x_i, y_i)$，样本量为 $n$。用最小二乘法拟合直线，斜率的估计量为
 
@@ -18,12 +19,31 @@ $$
 由此得到截距估计量 $\hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$。
 
 拟合值可写为
-$$\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i \tag{2}$$`;
+$$\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i \tag{2}$$`,
+    en: String.raw`Simple linear regression
+
+For $n$ observations $(x_i, y_i)$, the least squares slope is
+
+$$
+\hat{\beta}_1 =
+\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}
+{\sum_{i=1}^{n}(x_i-\bar{x})^2}
+\tag{1}
+$$
+
+The estimated intercept is $\hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$.
+
+The fitted values are
+$$\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i \tag{2}$$`
+};
+let showingSample = true;
+let feedback, stage;
 let file, busy = false,
     pending;
 
 function notify(text, error = false) {
-    $("feedback").textContent = text;
+    feedback = {text, error};
+    $("feedback").textContent = t(text);
     $("feedback").classList.toggle("error", error);
 }
 
@@ -53,7 +73,7 @@ function preview() {
     clearTimeout(pending);
     const doc = sourceDocument($("source").value);
     $("count").textContent = $("source").value.length + " / 30000";
-    $("total").textContent = doc.formulas + " 条公式";
+    $("total").textContent = i18n.count(doc.formulas);
     $("preview").replaceChildren();
     let valid = true;
     for (const block of doc.blocks) {
@@ -68,10 +88,10 @@ function preview() {
                 if (run.type === "text") row.append(run.text);
                 else valid = renderMath(row, run.latex, false) && valid;
             }
-        } else row.textContent = block.text;
+        } else row.textContent = block.text || t("未转换公式");
         $("preview").append(row);
     }
-    if (!doc.ok) $("preview").textContent = doc.source ? doc.message : "输入内容后将在这里预览。";
+    if (!doc.ok) $("preview").textContent = t(doc.source ? doc.message : "输入内容后将在这里预览。");
     if (doc.unresolved.length || !doc.ok) notify(doc.source ? doc.message : "", true);
     else notify(valid ? "" : "红色部分无法预览，导出时将尝试转换，请核对结果。", !valid);
     return doc;
@@ -87,7 +107,7 @@ function tab(photo) {
 function select(image) {
     if (!image || busy || document.querySelector("dialog[open]")) return;
     $("file").value = "";
-    if (last && !confirm("更换图片会清除未采用的核验结果，继续吗？")) return;
+    if (last && !confirm(t("更换图片会清除未采用的核验结果，继续吗？"))) return;
     discardResult();
     tab(true);
     if (file) URL.revokeObjectURL($("thumb").src);
@@ -120,14 +140,13 @@ async function post(url, body, json = false) {
     if (!response.ok) throw new Error((await response.json()).error);
     return response;
 }
-$("source").value = sample;
-preview();
 $("source").oninput = () => {
+    showingSample = false;
     clearTimeout(pending);
     pending = setTimeout(preview, 150);
 };
 $("source").onpaste = e => {
-    if (!e.clipboardData.files.length && $("source").value === sample && $("source").selectionStart === $("source").selectionEnd) {
+    if (!e.clipboardData.files.length && showingSample && $("source").selectionStart === $("source").selectionEnd) {
         $("source").select();
     }
     if (!e.clipboardData.files.length && $("source").value.length - ($("source").selectionEnd - $("source").selectionStart) + e.clipboardData.getData("text/plain").length > 30000) {
@@ -139,15 +158,17 @@ $("edit").onclick = () => tab(false);
 $("photo").onclick = () => tab(true);
 $("help").onclick = () => $("instructions").showModal();
 $("clear").onclick = () => {
-    if ($("source").value && $("source").value !== sample && !confirm("清空当前内容？")) return;
+    if ($("source").value && !showingSample && !confirm(t("清空当前内容？"))) return;
+    showingSample = false;
     $("source").value = "";
     preview();
     $("source").focus();
 };
 $("sample").onclick = () => {
-    if ($("source").value && $("source").value !== sample && !confirm("用示例替换现有内容？")) return;
+    if ($("source").value && !showingSample && !confirm(t("用示例替换现有内容？"))) return;
     tab(false);
-    $("source").value = sample;
+    showingSample = true;
+    $("source").value = samples[i18n.lang];
     preview();
 };
 $("copy").onclick = async () => {
@@ -177,7 +198,8 @@ $("download").onclick = async () => {
         link.download = "Math2Word.docx";
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-        notify("Word 已生成，含 " + doc.formulas + " 条可编辑公式。");
+        notify(i18n.count(doc.formulas, true));
+        feedback.exported = doc.formulas;
     } catch (e) {
         notify(e.message, true);
     } finally {
@@ -260,7 +282,7 @@ function field(id, optional = false) {
     const value = input.value.trim();
     if ((!optional && !value) || ((input.type === "password" || id === "appId") && /[^\x21-\x7e]/.test(value))) {
         input.focus();
-        throw new Error("请填写有效的" + input.closest("label").textContent.trim() + "。");
+        throw new Error(t("请填写有效的{field}。", {field: input.closest("label").textContent.trim()}));
     }
     return value;
 }
@@ -283,16 +305,22 @@ function primary() {
 }
 function describe(service) {
     if (service.provider === "mathpix") return "Mathpix";
-    if (service.provider === "env") return "环境变量中的视觉模型";
-    return service.model + "（" + new URL(service.url).host + "）";
+    if (service.provider === "env") return t("环境变量中的视觉模型");
+    const host = new URL(service.url).host;
+    return service.model + (i18n.lang === "zh" ? "（" + host + "）" : " (" + host + ")");
 }
 function refreshRoute() {
     $("apiSettings").classList.toggle("configured", !!active);
-    $("serviceLabel").textContent = active ? (active.second ? "识别 + 二次核验" : "单次识别") : "尚未设置识别服务";
-    $("notice").textContent = !active ? "打开 API 设置，填写 Mathpix 凭据或视觉模型信息。文字转 Word 无需配置。" :
-        "图片将发送至 " + describe(active.first) + "。" +
-        (active.second ? "图片和初稿还将发送至 " + describe(active.second) + " 核验，共两次请求。" : "结果将替换示例或追加到正文。") + "可能产生费用。";
-    $("recognize").textContent = active?.second ? "识别并核验" : "识别并追加到正文";
+    $("serviceLabel").textContent = t(active ? (active.second ? "识别 + 二次核验" : "单次识别") : "尚未设置识别服务");
+    if (!active) {
+        $("notice").textContent = t("打开 API 设置，填写 Mathpix 凭据或视觉模型信息。文字转 Word 无需配置。");
+    } else {
+        const first = describe(active.first);
+        $("notice").textContent = active.second
+            ? t("图片将发送至 {first}。图片和初稿还将发送至 {second} 核验，共两次请求。可能产生费用。", {first, second:describe(active.second)})
+            : t("图片将发送至 {first}。结果将替换示例或追加到正文。可能产生费用。", {first});
+    }
+    $("recognize").textContent = t(active?.second ? "识别并核验" : "识别并追加到正文");
     $("recognize").disabled = !active || !file || busy || exporting;
     $("resume").disabled = exporting;
     $("apiSettings").disabled = $("configure").disabled = busy;
@@ -313,7 +341,7 @@ $("applySettings").onclick = () => {
         progress("");
         notify("API 设置已在当前页面生效。");
     } catch (e) {
-        $("settingsError").textContent = e.message;
+        $("settingsError").textContent = t(e.message);
         $("settingsError").scrollIntoView({block:"nearest"});
     }
 };
@@ -331,16 +359,16 @@ async function probe(second) {
     const controls = setting.querySelectorAll("input,button");
     try {
         const config = second && !reuse() ? vision("review") : primary();
-        if (!confirm("将向 " + describe(config) + " 发送一张内置算式图，可能产生费用。继续测试吗？")) return;
+        if (!confirm(t("将向 {service} 发送一张内置算式图，可能产生费用。继续测试吗？", {service: describe(config)}))) return;
         controls.forEach(el => { el.disabled = true; });
         setting.oncancel = e => e.preventDefault();
         result.className = "";
-        result.textContent = "测试中…";
+        result.textContent = t("测试中…");
         await post("/api/test", JSON.stringify(config), true);
-        result.textContent = "已收到有效结果";
+        result.textContent = t("已收到有效结果");
     } catch (e) {
         result.className = "invalid";
-        result.textContent = e.message;
+        result.textContent = t(e.message);
     } finally {
         controls.forEach(el => { el.disabled = false; });
         setting.oncancel = null;
@@ -351,7 +379,8 @@ $("testSecond").onclick = () => probe(true);
 
 function progress(text, error = false) {
     $("progress").classList.toggle("error", error);
-    $("progress").textContent = text;
+    stage = {text, error};
+    $("progress").textContent = t(text);
 }
 function discardResult() {
     last = null;
@@ -362,7 +391,7 @@ function discardResult() {
 }
 function appendText(text) {
     const current = $("source").value;
-    const next = current && current !== sample ? current + "\n\n" + text : text;
+    const next = current && !showingSample ? current + "\n\n" + text : text;
     if (next.length > 30000) {
         const link = document.createElement("a");
         link.href = URL.createObjectURL(new Blob([text], {type:"text/plain"}));
@@ -372,6 +401,7 @@ function appendText(text) {
         progress("追加后超出长度限制，识别结果已单独下载。", true);
         return;
     }
+    showingSample = false;
     $("source").value = next;
     tab(false);
     preview();
@@ -405,10 +435,11 @@ function showComparison() {
     $("versions").classList.toggle("single", same || !verified);
     $("verifiedColumn").hidden = $("useVerified").hidden = same || !verified;
     $("retry").hidden = !!verified || !active?.second;
-    $("reviewMessage").textContent = error ? "核验失败。"+ error + " 初稿已保留。" :
-        same ? "两次结果一致，请对照原图检查。" : "两次结果不同，请对照原图选择要写入正文的版本。";
+    $("reviewMessage").textContent = error
+        ? t("核验失败。{reason} 初稿已保留。", {reason:t(error)})
+        : t(same ? "两次结果一致，请对照原图检查。" : "两次结果不同，请对照原图选择要写入正文的版本。");
     $("reviewMessage").classList.toggle("invalid", !!error);
-    $("useDraft").textContent = same ? "采用结果" : "采用初稿";
+    $("useDraft").textContent = t(same ? "采用结果" : "采用初稿");
     $("compare").showModal();
 }
 $("closeCompare").onclick = () => $("compare").close();
@@ -433,7 +464,7 @@ async function requestText(service, draft) {
 async function runRecognition(retry) {
     if (!file || !active || busy || exporting) return;
     if (retry && (!active.second || !last)) return;
-    if (!retry && last && !confirm("重新识别会替换上次核验结果，并可能再次计费。继续吗？")) return;
+    if (!retry && last && !confirm(t("重新识别会替换上次核验结果，并可能再次计费。继续吗？"))) return;
     if (!retry) discardResult();
     busy = true;
     refreshRoute();
@@ -467,10 +498,30 @@ async function runRecognition(retry) {
 }
 $("recognize").onclick = () => runRecognition(false);
 $("retry").onclick = () => {
-    if (!confirm("将向 " + describe(active.second) + " 重发原图和初稿，可能产生费用。继续吗？")) return;
+    if (!confirm(t("将向 {service} 重发原图和初稿，可能产生费用。继续吗？", {service: describe(active.second)}))) return;
     $("compare").close();
     runRecognition(true);
 };
+// Bind after creating both sets of vision fields, before previewing any content.
+const switchLanguage = i18n.bind(document);
+$("language").onclick = () => {
+    const previous = feedback;
+    const scroll = $("preview").scrollTop;
+    switchLanguage();
+    if (showingSample) $("source").value = samples[i18n.lang];
+    preview();
+    $("preview").scrollTop = scroll;
+    refreshRoute();
+    if (stage) progress(stage.text, stage.error);
+    if (previous?.text) {
+        feedback = previous;
+        $("feedback").textContent = previous.exported === undefined
+            ? t(previous.text) : i18n.count(previous.exported, true);
+        $("feedback").classList.toggle("error", previous.error);
+    }
+};
+$("source").value = samples[i18n.lang];
+preview();
 refreshRoute();
 fetch("/api/status").then(r => r.json()).then(config => {
     envAvailable = !!config.ocr;
