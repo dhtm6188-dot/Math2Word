@@ -243,3 +243,6 @@ html[lang=en] .modalActions{flex-wrap:wrap}
 
 .accuracy{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--ink)}
 .accuracy strong{color:var(--accent);margin-right:5px}
+.sourceLink{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600;padding:6px}
+.sourceLink:hover{text-decoration:underline}
+@media(max-width:365px){.sourceLink{font-size:12px;padding:3px}}

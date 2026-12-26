@@ -1,6 +1,6 @@
 # Math2Word
 
-[English](README.md) · **简体中文** · [AGPL-3.0-only](LICENSE) · [商业授权](COMMERCIAL.md) · [参与贡献](CONTRIBUTING.md)
+**[在线体验](https://dhtm6188-dot.github.io/Math2Word/)** · [English](README.md) · **简体中文** · [AGPL-3.0-only](LICENSE) · [商业授权](COMMERCIAL.md) · [参与贡献](CONTRIBUTING.md)
 
 把中英文推导、AI 回答里的 LaTeX 和图片中的公式整理成 **可在 Word 里继续编辑的公式**。**单条公式图片识别、LaTeX 预览和 Word 导出都能在本机完成，无需账号或 API Key。** 也可选择 Mathpix 或自定义视觉模型处理图文混排。
 
@@ -8,7 +8,15 @@
 
 **界面语言**　首次打开默认显示英文。点击右上角的 **中文** 切换到简体中文，点击 **English** 切回英文。浏览器会记住你的选择，已输入的正文和公式保持原样。
 
-![债务与保险的边际效应，左侧为 LaTeX 源码，右侧为带上下大括号的条件期望](docs/workspace.png)
+## [打开网页版，直接试用](https://dhtm6188-dot.github.io/Math2Word/)
+
+无需安装 Python、注册账号或填写 API Key。点击右上角的「中文」，选择内置示例或粘贴 LaTeX，点击「导出 Word」。文字、图片和文档都在浏览器里处理，刷新前请先复制或下载。
+
+想试图片识别，可依次点击「图片识别 → 试用示例图片 → 下载浏览器模型 → 本地识别」。只有这项功能需要额外下载约 131 MB 的模型和运行组件。浏览器可能会清理缓存。整页截图请先框选单条公式，建议使用支持 WebAssembly 的新版桌面 Chrome 或 Edge。
+
+![浏览器版的公式源码与排版预览](docs/browser-zh.png)
+
+浏览器版将 KaTeX 生成的 MathML 转换为 Word 原生公式。复杂命令和对齐效果可能与使用 Pandoc 的 Python 版有差异，请核对导出结果。如果需要 Mathpix、自定义视觉模型或二次核验，请使用下方的本地 Python 版。
 
 ## 直接试改 Word 公式
 
@@ -24,7 +32,7 @@
 | --- | --- |
 | ![偏好理论正文与行内公式](docs/examples/preferences-zh-card.png) | ![分块矩阵与编号](docs/examples/constrained-zh-card.png) |
 
-## 本地启动
+## 本地 Python 版安装
 
 请用 Python 3.11 和近期版本的 Chrome、Edge 或 Safari。首次安装需要联网。依赖包内含 Pandoc，无需安装 Office、完整 TeX 环境或 Node.js 即可运行应用。
 
@@ -64,7 +72,7 @@ py -3.11 -m venv .venv
 - 最多输入 30,000 字符，单条公式上限 12,000 字符。部分复杂宏、特殊环境或嵌套编号可能无法转换。预览和导出使用不同引擎，请核对最终结果。
 - Word 文件含原生 Office Math 对象。导出前程序会核对公式数量。数量一致不能保证数学含义或每个符号都正确。
 
-## 离线识别图片中的公式
+## Python 版离线图片识别
 
 **如何选择识别方式**
 
@@ -144,6 +152,10 @@ node tests/parser.cjs
 node tests/i18n.cjs
 python -m unittest discover -s tests -v
 ```
+
+## 构建 GitHub Pages 站点
+
+维护者可在安装 Python 依赖后运行 `python build_pages.py`，再通过静态服务器打开 `site-build/`。构建程序会校验依赖和模型文件，只复制公开资源。GitHub Actions 在部署前运行[浏览器测试](tests/pages.cjs)。访问网页版的用户无需安装 Python。
 
 ## 许可证与商业授权
 

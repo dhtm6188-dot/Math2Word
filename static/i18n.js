@@ -46,6 +46,13 @@ const i18n = (() => {
     }
 
     const english = {
+        "下载约 131 MB 识别模型和运行组件到浏览器？图片不会上传。": "Download about 131 MB of model and runtime files to this browser? Your image stays on this device.",
+        "浏览器版不提供云端接口。": "Cloud services are unavailable in the browser edition.",
+        "模型缓存不可用，请刷新后重新下载。": "The cached model is unavailable. Reload to download it again.",
+        "模型下载失败，请检查网络和浏览器存储空间后重试。": "Download failed. Check your connection and browser storage, then retry.",
+        "浏览器识别失败，请换用新版 Chrome 或缩小选区。": "Recognition failed. Try a smaller crop or a recent version of Chrome.",
+        "当前浏览器不支持图片识别，文字转 Word 仍可使用。": "Image OCR is unavailable in this browser. You can still export text to Word.",
+        "图片识别不可用": "OCR unavailable",
         "正在检查模型…": "Checking model…",
         "请更新 requirements.txt 中的依赖": "Install the updated requirements.txt",
         "已就绪 · 离线": "Ready · Offline",

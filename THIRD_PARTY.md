@@ -8,6 +8,12 @@ Math2Word 的双授权仅覆盖权利人有权授权的部分。第三方组件�
 
 [KaTeX 0.19.2](https://github.com/KaTeX/KaTeX/tree/v0.19.2) provides the local preview. The unmodified browser build [katex.min.js](static/katex.min.js) comes from the KaTeX npm distribution. Its [MIT copyright and permission notice](static/LICENSE-KaTeX) accompanies the file. Keep the notice with copies or substantial portions of the software.
 
+## Browser edition · 在线版
+
+The GitHub Pages deployment serves [ONNX Runtime Web 1.22.0](https://www.npmjs.com/package/onnxruntime-web/v/1.22.0) under the [MIT license](pages/licenses/ort-LICENSE) with its [third-party notices](pages/licenses/ort-ThirdPartyNotices.txt). It also serves the pinned Pix2Text-MFR model and [upstream MIT notice](pages/licenses/pix2text-LICENSE). The browser downloads the model and WebAssembly runtime on request. These binaries are excluded from the source archive.
+
+GitHub Pages 部署包含 ONNX Runtime Web 和固定版本的 Pix2Text-MFR 模型，相关许可与声明随站点一起部署。用户选择下载后，浏览器才会获取识别模型和 WebAssembly 运行组件。源码包不包含这些二进制文件。
+
 ## Installed separately · 安装时获取
 
 [requirements.txt](requirements.txt) lists the direct Python dependencies. Their distributions and the Pandoc executable are downloaded during installation. They are not bundled in this source archive.

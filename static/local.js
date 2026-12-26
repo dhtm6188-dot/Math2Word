@@ -14,7 +14,7 @@ const localImage = (() => {
     function render(hasImage, busy, local) {
         const ready = state?.ready;
         const downloading = loading || state?.installing;
-        const status = !state ? "正在检查模型…" : !state.runtime ? "请更新 requirements.txt 中的依赖" :
+        const status = !state ? "正在检查模型…" : !state.runtime ? (window.browserTools ? "图片识别不可用" : "请更新 requirements.txt 中的依赖") :
             ready ? "已就绪 · 离线" : downloading ? "正在下载…" : "需要首次下载";
         byId("localState").textContent = translate(status) + (downloading ? " " + (state?.percent || 0) + "%" : "");
         byId("installModel").hidden = !state?.runtime || ready || downloading;
@@ -32,6 +32,12 @@ const localImage = (() => {
     }
 
     async function check() {
+        if (window.browserTools) {
+            const result = await window.browserTools.status();
+            state = {runtime:true, ready:result.ready};
+            refreshRoute();
+            return;
+        }
         const r = await fetch("/api/local");
         if (!r.ok) throw new Error("无法读取本地模型状态，请重启本地服务。");
         state = await r.json();
@@ -39,12 +45,20 @@ const localImage = (() => {
     }
 
     async function install() {
-        if (loading || !confirm(translate("从 Hugging Face 下载约 120 MB 模型到本机？此操作不会上传图片。"))) return;
+        const question = window.browserTools ? "下载约 131 MB 识别模型和运行组件到浏览器？图片不会上传。" : "从 Hugging Face 下载约 120 MB 模型到本机？此操作不会上传图片。";
+        if (loading || !confirm(translate(question))) return;
         loading = true;
         progress("");
         refreshRoute();
         try {
-            await post("/api/local/install", "{}", true);
+            if (window.browserTools) {
+                await window.browserTools.install(percent => {
+                    state.percent = percent;
+                    refreshRoute();
+                });
+            } else {
+                await post("/api/local/install", "{}", true);
+            }
         } catch (e) {
             progress(e.message, true);
         } finally {
@@ -81,7 +95,7 @@ const localImage = (() => {
         const picture = byId("cropPicture");
         byId("tryImage").onclick = async () => {
             try {
-                const r = await fetch("/static/formula-example.png");
+                const r = await fetch(window.browserTools ? "./static/formula-example.png" : "/static/formula-example.png");
                 if (!r.ok) throw new Error();
                 select(await r.blob());
             } catch { progress("无法载入示例图片。",true); }
@@ -129,12 +143,18 @@ const localImage = (() => {
         };
         async function poll() {
             try { await check(); }
-            catch { progress("无法读取本地模型状态，请重启本地服务。", true); }
+            catch {
+                if (window.browserTools) {
+                    state = {runtime:false, ready:false};
+                    refreshRoute();
+                    progress("当前浏览器不支持图片识别，文字转 Word 仍可使用。", true);
+                } else progress("无法读取本地模型状态，请重启本地服务。", true);
+            }
             if (state?.installing || loading) setTimeout(poll, 650);
         }
         byId("installModel").onclick = () => {
             const task = install();
-            if (loading) setTimeout(poll, 500);
+            if (loading && !window.browserTools) setTimeout(poll, 500);
             return task;
         };
         poll();

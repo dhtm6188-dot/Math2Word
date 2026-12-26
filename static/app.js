@@ -5,6 +5,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const {t} = i18n;
+const web = window.browserTools;
 let exampleId = null;
 const exampleButtons = document.querySelectorAll("[data-example]");
 function selectExample(id) {
@@ -137,6 +138,7 @@ function select(image) {
     notify("");
 }
 async function post(url, body, json = false) {
+    if (web) throw new Error("浏览器版不提供云端接口。");
     const headers = {
         "X-Math2Word": "1"
     };
@@ -202,13 +204,13 @@ $("download").onclick = async () => {
     $("download").disabled = true;
     notify("正在生成 Word…");
     try {
-        const result = await post("/api/word", JSON.stringify({
+        const result = web ? web.exportDocument(doc) : await post("/api/word", JSON.stringify({
             records: [{
                 blocks: doc.blocks
             }]
         }), true);
         const link = document.createElement("a");
-        link.href = URL.createObjectURL(await result.blob());
+        link.href = URL.createObjectURL(web ? result : await result.blob());
         link.download = "Math2Word.docx";
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 30000);
@@ -487,6 +489,7 @@ for (const [id, key] of [["useDraft","draft"], ["useVerified","verified"]]) {
 }
 
 async function requestText(service, draft) {
+    if (web) return web.recognize(file,service.region);
     const body = new FormData();
     body.append("image", file, "input");
     body.append("config", JSON.stringify(service));
@@ -568,7 +571,7 @@ $("language").onclick = () => {
 localImage.init();
 selectExample("debt");
 refreshRoute();
-fetch("/api/status").then(r => r.json()).then(config => {
+if (!web) fetch("/api/status").then(r => r.json()).then(config => {
     envAvailable = !!config.ocr;
     $("envChoice").hidden = !envAvailable;
     if (!active && envAvailable && !setting.open) active = {first:{provider:"env"}, second:null};

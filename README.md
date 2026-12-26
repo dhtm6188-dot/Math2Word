@@ -1,12 +1,20 @@
 # Math2Word
 
-**English** · [简体中文](README.zh-CN.md) · [AGPL-3.0-only](LICENSE) · [Commercial licensing](COMMERCIAL.md) · [Contributing](CONTRIBUTING.md)
+**[Try online](https://dhtm6188-dot.github.io/Math2Word/)** · **English** · [简体中文](README.zh-CN.md) · [AGPL-3.0-only](LICENSE) · [Commercial licensing](COMMERCIAL.md) · [Contributing](CONTRIBUTING.md)
 
 Turn prose and LaTeX into a Word document with **editable equations**. Paste a derivation, preview the math in your browser and download a DOCX. **Recognize a single equation from an image and export it locally without an account or API key.** Mathpix and other vision APIs remain optional for mixed pages and review.
 
 **Interface language** · Math2Word opens in English by default. Select **中文** at the top right for Simplified Chinese or **English** to switch back. Your browser remembers the choice. Your text and equations stay unchanged.
 
-![LaTeX source and preview of two conditional expectations with nested braces](docs/workspace-en.png)
+## [Open Math2Word in your browser](https://dhtm6188-dot.github.io/Math2Word/)
+
+No installation, account or API key is required. Try an example or paste LaTeX and click **Export to Word**. Your text, images and DOCX are processed in the browser. Download or copy your work before refreshing.
+
+For a screenshot, choose **Image OCR → Try sample image → Download model → Recognize locally**. This optional download is about 131 MB. The browser may cache the files until site data is cleared or evicted. For larger images, select one equation at a time. Use a recent desktop Chrome or Edge with WebAssembly support.
+
+![Online workspace with LaTeX source and editable equation preview](docs/browser-en.png)
+
+The browser edition converts KaTeX MathML to native Word equations. Check complex layouts after export. Some LaTeX commands and alignments differ from the Python edition, which uses Pandoc. For Mathpix, a custom vision API or second-pass review, use the [local Python edition](#local-python-edition).
 
 ## Try editing the equations in Word
 
@@ -22,7 +30,7 @@ Download a DOCX and click an equation to change a subscript, numerator or matrix
 | --- | --- |
 | ![Inline equations inside a proof](docs/examples/preferences-en-card.png) | ![Block matrices and equation numbers](docs/examples/constrained-en-card.png) |
 
-## Quick start
+## Local Python edition
 
 Use Python 3.11 and a recent browser. The first install needs internet access. The Python dependencies include a Pandoc binary. No Word installation, TeX distribution or Node.js runtime is required to run the app.
 
@@ -58,7 +66,7 @@ Use `$…$` or `\(…\)` for inline math and `$$…$$` or `\[…\]` for display 
 
 The editor accepts up to 30,000 characters per document and 12,000 per equation. Complex macros may fail. KaTeX and Pandoc can render the same input differently. Check the result in Word, especially signs, indices and equation numbers. Copy or export your work before refreshing the page.
 
-## Offline image recognition
+## Offline image recognition in the Python edition
 
 **Choosing a recognition mode**
 
@@ -117,6 +125,10 @@ export M2W_OCR_URL=http://127.0.0.1:8000/v1/chat/completions
 export M2W_OCR_MODEL=your-vision-model
 python app.py
 ```
+
+## Building the GitHub Pages site
+
+Maintainers can run `python build_pages.py` after installing the Python dependencies and serve `site-build/` with a static server. The build verifies upstream files and copies only public assets. GitHub Actions runs the browser checks in [tests/pages.cjs](tests/pages.cjs) before deploying. The browser client itself needs no Python.
 
 ## Licensing
 
