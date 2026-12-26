@@ -60,6 +60,17 @@ The editor accepts up to 30,000 characters per document and 12,000 per equation.
 
 ## Offline image recognition
 
+**Choosing a recognition mode**
+
+- Use **Local formula** for a clear, isolated equation or when the image must stay on your computer.
+- For complex equations, block matrices or mixed pages, consider **Mathpix** with a vision model for a **Second pass** if you can share the material. Both services may charge fees. Mathpix receives the full image. The reviewer receives the full image and the draft. To share only a region, crop the file outside the app first.
+
+**Accuracy limits** · All nine images in our offline test produced editable Word equations. The model missed an English label in a debt equation and put one subscript at the wrong level in a block matrix. In a separate screenshot test, it read `≥` as `>`. Export success alone cannot establish transcription accuracy.
+
+We have not benchmarked the local model against Mathpix plus a vision reviewer on the same images. A second pass gives you another version to compare. Both passes can make the same mistake. Before using the result in a paper, exam or report, check signs, inequalities, indices and matrix entries against the original.
+
+### Using local OCR
+
 1. Choose **Image OCR → Local formula**. Download the model once (about 120 MB from Hugging Face). If upgrading, first reinstall the dependencies and restart the server.
 2. Drop or paste a PNG, JPEG or WebP image up to 10 MB and 20 megapixels, or choose **Try sample image**. The [sample](static/formula-example.png) goes through the same inference path as other images.
 3. Click **Recognize locally** for a single equation. For a page, choose **Select formula**, drag around one equation including indices, then choose **Use selection → Recognize selection**.
@@ -67,7 +78,7 @@ The editor accepts up to 30,000 characters per document and 12,000 per equation.
 
 ![A local transcription of the quadratic formula](docs/local-ocr-en.png)
 
-[Pix2Text-MFR 1.5](https://huggingface.co/breezedeus/pix2text-mfr-1.5) runs on CPU with ONNX Runtime. This mode recognizes one formula at a time. It does not segment full pages. Check handwriting, nested labels, inequality signs and matrix indices carefully.
+[Pix2Text-MFR 1.5](https://huggingface.co/breezedeus/pix2text-mfr-1.5) runs on CPU with ONNX Runtime. This mode recognizes one formula at a time. It does not segment full pages.
 
 **Privacy and setup** · In local mode, the browser sends your image only to the local server. There is no cloud fallback. The download request fetches fixed files without sending an image. Cropping applies only to local recognition. Switching to the API service sends the full image when you start recognition.
 

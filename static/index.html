@@ -73,7 +73,11 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
             <button id="fullImage" data-en="Use full image" hidden>恢复整图</button>
           </div>
           <div class="modelRow"><strong>Pix2Text-MFR 1.5</strong><span id="localState" role="status"></span></div>
-          <p data-en="One equation per image. Select a region if your screenshot includes text. No key required. Images stay on this computer.">每次识别一条公式。截图含正文时，请先框选公式。无需密钥，图片只在本机处理。</p>
+          <p data-en="Select one clear equation at a time. No API key needed. Images stay on this computer.">每次框选一条清晰的公式。无需密钥，图片只在本机处理。</p>
+          <aside class="accuracy" role="note">
+            <strong data-en="Check the result">识别提示</strong>
+            <span data-en="Local OCR can miss labels, misread subscripts or turn ≥ into &gt;. For complex equations you can share, consider Mathpix with a second pass by a vision model. Check both against the original.">本地识别可能漏掉标注、错读下标，甚至把 ≥ 读成 &gt;。复杂公式若允许外发，建议用 Mathpix 识别，再由视觉模型二次核验。两次结果都要对照原图检查。</span>
+          </aside>
           <button id="installModel" class="primary" hidden data-en="Download model · 120 MB">下载本地模型 · 120 MB</button>
           <progress id="modelProgress" max="100" value="0" hidden></progress>
         </div>
@@ -104,7 +108,8 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
 <dialog id="instructions"><h2 data-en="Help">使用说明</h2>
 <p data-en="Keep the LaTeX delimiters when copying from an AI chat. Use $…$ or \(…\) for inline math and $$…$$ or \[…\] for display math. You can combine several passages in one document.">从 AI 对话中复制保留 LaTeX 标记的文字。行内公式用 $…$ 或 \(…\)，独立公式用 $$…$$ 或 \[…\]。可将多段内容放入同一份文档。</p>
 <p data-en="Equations remain editable in Word. Complex expressions may look different from the preview, so check them after export. Markdown formatting stays as plain text.">导出的是 Word 原生公式。复杂命令的效果可能与预览略有不同，请在 Word 中核对。普通 Markdown 样式按文本保留。</p>
-<p data-en="Copy or export your work before reloading. Choose a provider in API settings. Your image is sent only when you start recognition. A second pass sends the image and its draft to the review model.">选择「图片识别」后下载一次本地模型，即可离线识别单条公式。整页图片请先框选。API 模式会将整图发送给指定服务，二次核验还会发送整图和初稿。刷新前请复制或导出。</p>
+<p data-en="For a clear, single equation, download the local model once and select the equation in your image. Check labels, indices and inequality signs against the original.">清晰的单条公式可用本地模式，首次下载模型后即可离线使用。整页截图请先框选一条公式，识别后重点核对标注、上下标和不等号。</p>
+<p data-en="For complex equations, choose Mathpix in API settings and enable Second pass with a vision model. This sends the full image to Mathpix and the image plus draft to the reviewer. Fees may apply. Both models can make the same mistake.">复杂公式可在「API 设置」中选择 Mathpix，再开启「二次核验」并配置视觉模型。整图会发送给 Mathpix，整图和初稿也会发送给核验模型，可能产生费用。两次结果一致仍可能有误。</p>
 <form method="dialog"><button class="primary" data-en="Got it">知道了</button></form></dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="modalTop">

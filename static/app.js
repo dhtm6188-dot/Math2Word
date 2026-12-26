@@ -510,7 +510,7 @@ async function runRecognition(retry) {
             const text = await requestText({provider:"local",region:localImage.region});
             appendText(text, true);
             if ($("source").value.endsWith(text)) {
-                progress("已写入正文，请对照原图核对。可在「文字与公式」中修改。");
+                progress("已插入初稿。请对照原图核对，可在「文字与公式」中修改。");
                 if (matchMedia("(max-width:800px)").matches) $("preview").scrollIntoView({block:"nearest"});
             }
             return;

@@ -59,7 +59,7 @@ const i18n = (() => {
         "本地识别": "Recognize locally",
         "框选仅用于本地识别。API 将收到整张原图，继续吗？": "Cropping is local only. The API will receive the full image. Continue?",
         "正在本机识别公式…": "Reading the equation on this computer…",
-        "已写入正文，请对照原图核对。可在「文字与公式」中修改。": "Inserted. Check the original and edit the result in Text & math.",
+        "已插入初稿。请对照原图核对，可在「文字与公式」中修改。": "Draft inserted. Compare it with the image and edit in Text & math.",
         "选区无效，请重新框选。": "Select a larger area around the equation.",
         "模型正在下载，请稍候。": "The model is downloading. Please wait.",
         "模型文件校验失败，请重新下载。": "Model verification failed. Download it again.",

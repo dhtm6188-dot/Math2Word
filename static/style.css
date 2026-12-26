@@ -240,3 +240,6 @@ html[lang=en] .modalActions{flex-wrap:wrap}
   #cropDialog{padding:14px}
   .imageActions button{font-size:12px}
 }
+
+.accuracy{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--ink)}
+.accuracy strong{color:var(--accent);margin-right:5px}
