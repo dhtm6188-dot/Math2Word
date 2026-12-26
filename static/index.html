@@ -16,6 +16,7 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
 <script defer src="/static/i18n.js"></script>
 <script defer src="/static/parser.js"></script>
 <script defer src="/static/examples.js"></script>
+<script defer src="/static/local.js"></script>
 <script defer src="/static/app.js"></script>
 </head>
 <body>
@@ -52,6 +53,10 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
         <div class="bottom"><span id="count"></span><button id="clear" data-en="Clear">清空</button><button id="copy" data-en="Copy source">复制源码</button></div>
       </div>
       <div id="upload" hidden>
+        <div class="ocrModes" role="group" aria-label="识别方式" data-en-aria-label="Recognition mode">
+          <button id="localMode" aria-pressed="true" data-en="Local formula">本地公式</button>
+          <button id="apiMode" aria-pressed="false" data-en="API service">API 服务</button>
+        </div>
         <label id="drop"><input id="file" type="file" accept="image/png,image/jpeg,image/webp" class="sr"><img id="thumb" alt="已选择的图片" data-en-alt="Selected image" hidden>
           <svg width="54" height="52" viewBox="0 0 54 52" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="4" y="4" width="37" height="34" rx="6"/>
@@ -61,8 +66,20 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
             <path class="arrow" d="M40 44V32m-5 5 5-5 5 5"/>
           </svg>
           <span data-en="Choose, drop or paste an image">选择、拖入或粘贴图片</span><small data-en="PNG / JPEG / WebP · Up to 10 MB">PNG / JPEG / WebP · 最大 10 MB</small></label>
+        <div id="offlineTools">
+          <div class="imageActions">
+            <button id="tryImage" data-en="Try sample image">试用示例图片</button>
+            <button id="cropImage" data-en="Select formula" hidden>框选公式</button>
+            <button id="fullImage" data-en="Use full image" hidden>恢复整图</button>
+          </div>
+          <div class="modelRow"><strong>Pix2Text-MFR 1.5</strong><span id="localState" role="status"></span></div>
+          <p data-en="One equation per image. Select a region if your screenshot includes text. No key required. Images stay on this computer.">每次识别一条公式。截图含正文时，请先框选公式。无需密钥，图片只在本机处理。</p>
+          <button id="installModel" class="primary" hidden data-en="Download model · 120 MB">下载本地模型 · 120 MB</button>
+          <progress id="modelProgress" max="100" value="0" hidden></progress>
+        </div>
+        <div id="onlineTools" hidden>
         <div class="route"><strong id="serviceLabel" data-en="Image OCR">图片识别</strong><button id="configure" data-en="Set up API">设置 API</button></div>
-        <p id="notice"></p><button id="recognize" class="primary" disabled data-en="Recognize">开始识别</button>
+        <p id="notice"></p></div><button id="recognize" class="primary" disabled data-en="Recognize">开始识别</button>
         <button id="resume" hidden data-en="View last review">查看上次核验结果</button><p id="progress" role="status"></p>
       </div>
     </section>
@@ -75,10 +92,19 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
   <div id="feedback" role="status"></div>
   <footer><span><span data-en="Inline">行内公式</span> <code>$x_i$</code></span><span><span data-en="Display">独立公式</span> <code>$$y = ax + b$$</code></span><span><span data-en="Numbering">编号</span> <code>\tag{1}</code></span></footer>
 </main>
+<dialog id="cropDialog" aria-labelledby="cropTitle">
+  <h2 id="cropTitle" data-en="Select one equation">框选一条公式</h2>
+  <p data-en="Drag a rectangle around the equation. Include indices and leave out surrounding text.">在图片上拖动框选，保留上下标，避开周围正文。重新拖动可修改选区。</p>
+  <div id="cropStage"><img id="cropPicture" draggable="false" alt="待框选的图片" data-en-alt="Image to crop"><span id="selection" hidden></span></div>
+  <div class="cropButtons">
+    <button id="cancelCrop" data-en="Cancel">取消</button>
+    <button id="applyCrop" class="primary" disabled data-en="Use selection">使用选区</button>
+  </div>
+</dialog>
 <dialog id="instructions"><h2 data-en="Help">使用说明</h2>
 <p data-en="Keep the LaTeX delimiters when copying from an AI chat. Use $…$ or \(…\) for inline math and $$…$$ or \[…\] for display math. You can combine several passages in one document.">从 AI 对话中复制保留 LaTeX 标记的文字。行内公式用 $…$ 或 \(…\)，独立公式用 $$…$$ 或 \[…\]。可将多段内容放入同一份文档。</p>
 <p data-en="Equations remain editable in Word. Complex expressions may look different from the preview, so check them after export. Markdown formatting stays as plain text.">导出的是 Word 原生公式。复杂命令的效果可能与预览略有不同，请在 Word 中核对。普通 Markdown 样式按文本保留。</p>
-<p data-en="Copy or export your work before reloading. Choose a provider in API settings. Your image is sent only when you start recognition. A second pass sends the image and its draft to the review model.">输入内容仅保留在当前页面，刷新前请复制或导出。图片只有在点击识别后才会发给你配置的服务。在右上角「API 设置」中填写凭据。开启二次核验会将本次图片和初稿再次发送给所选视觉模型。</p>
+<p data-en="Copy or export your work before reloading. Choose a provider in API settings. Your image is sent only when you start recognition. A second pass sends the image and its draft to the review model.">选择「图片识别」后下载一次本地模型，即可离线识别单条公式。整页图片请先框选。API 模式会将整图发送给指定服务，二次核验还会发送整图和初稿。刷新前请复制或导出。</p>
 <form method="dialog"><button class="primary" data-en="Got it">知道了</button></form></dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="modalTop">

@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [AGPL-3.0-only](LICENSE) · [Commercial licensing](COMMERCIAL.md) · [Contributing](CONTRIBUTING.md)
 
-Turn prose and LaTeX into a Word document with **editable equations**. Paste a derivation, preview the math in your browser and download a DOCX. Text conversion runs locally without a login or API key. Connect Mathpix or your own vision model to transcribe screenshots, with an optional second pass.
+Turn prose and LaTeX into a Word document with **editable equations**. Paste a derivation, preview the math in your browser and download a DOCX. **Recognize a single equation from an image and export it locally without an account or API key.** Mathpix and other vision APIs remain optional for mixed pages and review.
 
 **Interface language** · Chinese browsers start in Simplified Chinese. Other browsers start in English. Select **English** or **中文** at the top right to switch without reloading. Your browser remembers your choice. Switching languages leaves your own text and equations unchanged.
 
@@ -58,7 +58,22 @@ Use `$…$` or `\(…\)` for inline math and `$$…$$` or `\[…\]` for display 
 
 The editor accepts up to 30,000 characters per document and 12,000 per equation. Complex macros may fail. KaTeX and Pandoc can render the same input differently. Check the result in Word, especially signs, indices and equation numbers. Copy or export your work before refreshing the page.
 
-## Image recognition with your own credentials
+## Offline image recognition
+
+1. Choose **Image OCR → Local formula**. Download the model once (about 120 MB from Hugging Face). If upgrading, first reinstall the dependencies and restart the server.
+2. Drop or paste a PNG, JPEG or WebP image up to 10 MB and 20 megapixels, or choose **Try sample image**. The [sample](static/formula-example.png) goes through the same inference path as other images.
+3. Click **Recognize locally** for a single equation. For a page, choose **Select formula**, drag around one equation including indices, then choose **Use selection → Recognize selection**.
+4. Compare the result with the image. Edit the LaTeX under **Text & math** before exporting. Each result replaces the example or appends to your text.
+
+![A local transcription of the quadratic formula](docs/local-ocr-en.png)
+
+[Pix2Text-MFR 1.5](https://huggingface.co/breezedeus/pix2text-mfr-1.5) runs on CPU with ONNX Runtime. This mode recognizes one formula at a time. It does not segment full pages. Check handwriting, nested labels, inequality signs and matrix indices carefully.
+
+**Privacy and setup** · In local mode, the browser sends your image only to the local server. There is no cloud fallback. The download request fetches fixed files without sending an image. Cropping applies only to local recognition. Switching to the API service sends the full image when you start recognition.
+
+To prepare the cache, run `python local_ocr.py` on a connected machine. For manual setup, copy `encoder_model.onnx`, `decoder_model.onnx` and `tokenizer.json` from the [pinned revision](https://huggingface.co/breezedeus/pix2text-mfr-1.5/tree/1cef9f0bdcd6a4c63df7de1311fb0894593340cc) into `.cache/math2word/pix2text-mfr-1.5/` under your home directory. Alternatively, set `M2W_MODEL_DIR` to the directory containing the three files. [local_ocr.py](local_ocr.py) checks file sizes and SHA-256 digests. Model weights are downloaded separately. The real inference test runs when the model is cached.
+
+## Optional API recognition and review
 
 Open **API settings** at the top right. Pick a provider, optionally enable **Second pass**, then click **Apply settings**. Applying settings makes no external request. Each optional connection test submits one built-in equation image after confirmation and may incur a charge.
 
@@ -72,7 +87,7 @@ Use HTTPS for remote services. Enter the full endpoint path, without credentials
 
 ![Settings for Mathpix and a separate vision reviewer](docs/api-settings-en.png)
 
-Select **Image OCR** to paste, drop or choose a PNG, JPEG or WebP file up to 10 MB and 20 megapixels. Check the listed destinations before starting recognition. Images are re-encoded and resized as needed. Large images for Mathpix receive additional compression. Accepted results replace the sample or append to your document.
+Select **Image OCR → API service** to paste, drop or choose a PNG, JPEG or WebP file up to 10 MB and 20 megapixels. Check the listed destinations before starting recognition. Images are re-encoded and resized as needed. Large images for Mathpix receive additional compression. Accepted results replace the sample or append to your document.
 
 ### Second pass
 
@@ -84,7 +99,7 @@ Click the image to enlarge it. Compare the two versions and choose **Use draft**
 
 Settings entered in the UI live in the current tab's memory. Refresh, close the page or click **Clear settings** to clear them. The app does not persist those keys in browser storage or files. On each test or recognition request, the browser sends only the relevant configuration to your local Python server, which contacts the selected provider. Use trusted endpoints and a trusted local installation. Existing editor content is not included. Check provider retention policies and fees before sending private material.
 
-For an optional startup default, use the following environment variables. If needed, set `M2W_OCR_KEY` separately. The environment key stays bound to its configured endpoint and is never sent to the browser. Clearing page settings does not unset environment variables. Reloading restores the environment default.
+For an optional startup default, use the following environment variables. If needed, set `M2W_OCR_KEY` separately. The environment key stays bound to its configured endpoint and is never sent to the browser. Clearing page settings does not unset environment variables. Reloading selects local recognition. Switch to API service to use the environment configuration.
 
 ```sh
 export M2W_OCR_URL=http://127.0.0.1:8000/v1/chat/completions

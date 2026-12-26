@@ -212,3 +212,31 @@ html[lang=en] .modalActions{flex-wrap:wrap}
   .examples button[aria-pressed=true]{background:var(--soft)}
   html[lang=en] .examples button{font-size:12px;white-space:normal}
 }
+
+/* Offline OCR and selection */
+#upload{padding:16px 22px}
+.ocrModes,.imageActions,.modelRow,.cropButtons{display:flex;align-items:center;gap:8px}
+.ocrModes{margin-bottom:14px;border-bottom:1px solid var(--line);gap:22px}
+.ocrModes button{border-radius:0;padding:4px 1px 8px;border-bottom:2px solid transparent}
+.ocrModes [aria-pressed=true]{color:var(--accent);border-color:var(--accent);font-weight:650}
+.imageActions{flex-wrap:wrap;gap:2px;margin:4px -6px 8px}
+.imageActions button{font-size:13px;padding:6px;color:var(--accent)}
+.modelRow{justify-content:space-between;flex-wrap:wrap}
+#localState{font-weight:550;color:var(--accent);font-size:13px}
+#offlineTools p{font-size:14px;margin:4px 0}
+#modelProgress{margin-top:16px;width:100%;accent-color:var(--accent)}
+#installModel,#recognize{margin-top:13px}
+#cropDialog{width:fit-content;max-width:96vw;padding:21px}
+#cropStage{position:relative;overflow:hidden;margin:15px auto 0;width:fit-content;cursor:crosshair;touch-action:none;user-select:none}
+#cropPicture{display:block;max-width:85vw;max-height:61vh;background:white;pointer-events:none}
+#selection{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 300vmax #22141888;pointer-events:none}
+.cropButtons{justify-content:flex-end}
+#thumb{max-height:165px}
+#thumb:not([hidden]) ~ span,#thumb:not([hidden]) ~ small{display:none}
+#upload #drop{min-height:160px}
+#drop:has(#thumb:not([hidden])){padding:9px}
+@media(max-width:600px){
+  #upload{padding:14px}
+  #cropDialog{padding:14px}
+  .imageActions button{font-size:12px}
+}

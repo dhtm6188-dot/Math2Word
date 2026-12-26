@@ -121,7 +121,7 @@ def settings():
         return None
 
 
-def image_data(data, *, mathpix=False):
+def prepare_image(data, region=None):
     try:
         with Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as img:
             if img.width * img.height > 20_000_000 or getattr(
@@ -129,25 +129,49 @@ def image_data(data, *, mathpix=False):
             ):
                 raise RecognitionError("请选择 2000 万像素以内的静态图片。")
             rgba = ImageOps.exif_transpose(img).convert("RGBA")
+            if region is not None:
+                if (
+                    not isinstance(region, list)
+                    or len(region) != 4
+                    or any(
+                        type(x) not in (int, float) or not 0 <= x <= 1 for x in region
+                    )
+                ):
+                    raise RecognitionError("选区无效，请重新框选。")
+                left, top, right, bottom = region
+                rect = (
+                    round(left * rgba.width),
+                    round(top * rgba.height),
+                    round(right * rgba.width),
+                    round(bottom * rgba.height),
+                )
+                if rect[2] - rect[0] < 6 or rect[3] - rect[1] < 6:
+                    raise RecognitionError("选区无效，请重新框选。")
+                rgba = rgba.crop(rect)
             rgba.thumbnail((3000, 3000))
             clean = Image.new("RGB", rgba.size, "white")
             clean.paste(rgba, mask=rgba.getchannel("A"))
-            output = io.BytesIO()
-            clean.save(output, format="PNG")
-            mime = "image/png"
-            if mathpix and output.tell() > 1_480_000:
-                # Keep the base64 representation below Mathpix's 2 MB limit.
-                mime = "image/jpeg"
-                for size in (3000, 2400, 1900, 1500, 1200, 900):
-                    clean.thumbnail((size, size), Image.Resampling.LANCZOS)
-                    output = io.BytesIO()
-                    clean.save(output, format="JPEG", quality=92)
-                    if output.tell() <= 1_480_000:
-                        break
-                else:
-                    raise RecognitionError("图片压缩后仍过大，请裁剪后重试。")
+            return clean
     except (OSError, Image.DecompressionBombError, SyntaxError) as exc:
         raise RecognitionError("无法读取图片，请选择 PNG、JPEG 或 WebP。") from exc
+
+
+def image_data(data, *, mathpix=False):
+    clean = prepare_image(data)
+    output = io.BytesIO()
+    clean.save(output, format="PNG")
+    mime = "image/png"
+    if mathpix and output.tell() > 1_480_000:
+        # Keep the base64 representation below Mathpix's 2 MB limit.
+        mime = "image/jpeg"
+        for size in (3000, 2400, 1900, 1500, 1200, 900):
+            clean.thumbnail((size, size), Image.Resampling.LANCZOS)
+            output = io.BytesIO()
+            clean.save(output, format="JPEG", quality=92)
+            if output.tell() <= 1_480_000:
+                break
+        else:
+            raise RecognitionError("图片压缩后仍过大，请裁剪后重试。")
     return f"data:{mime};base64," + base64.b64encode(output.getvalue()).decode("ascii")
 
 

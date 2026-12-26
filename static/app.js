@@ -121,9 +121,11 @@ function select(image) {
     $("file").value = "";
     if (last && !confirm(t("更换图片会清除未采用的核验结果，继续吗？"))) return;
     discardResult();
+    localImage.reset();
     tab(true);
     if (file) URL.revokeObjectURL($("thumb").src);
     file = null;
+    refreshRoute();
     $("thumb").hidden = true;
     $("recognize").disabled = true;
     if (!["image/jpeg", "image/png", "image/webp"].includes(image.type) || image.size > 10 * 1024 * 1024)
@@ -321,7 +323,22 @@ function describe(service) {
     const host = new URL(service.url).host;
     return service.model + (i18n.lang === "zh" ? "（" + host + "）" : " (" + host + ")");
 }
+let localMode = true;
+function switchMode(local) {
+    if (busy) return;
+    localMode = local;
+    progress("");
+    refreshRoute();
+}
+$("localMode").onclick = () => switchMode(true);
+$("apiMode").onclick = () => switchMode(false);
 function refreshRoute() {
+    $("localMode").setAttribute("aria-pressed", String(localMode));
+    $("apiMode").setAttribute("aria-pressed", String(!localMode));
+    $("localMode").disabled = $("apiMode").disabled = busy;
+    $("offlineTools").hidden = !localMode;
+    $("onlineTools").hidden = localMode;
+    localImage.render(!!file, busy, localMode);
     $("apiSettings").classList.toggle("configured", !!active);
     $("serviceLabel").textContent = t(active ? (active.second ? "识别 + 二次核验" : "单次识别") : "尚未设置识别服务");
     if (!active) {
@@ -333,12 +350,14 @@ function refreshRoute() {
             : t("图片将发送至 {first}。结果将替换示例或追加到正文。可能产生费用。", {first});
     }
     $("recognize").textContent = t(active?.second ? "识别并核验" : "识别并追加到正文");
-    $("recognize").disabled = !active || !file || busy || exporting;
+    if (localMode) $("recognize").textContent = t(localImage.region ? "识别选中公式" : "本地识别");
+    $("recognize").hidden = localMode && !localImage.ready;
+    $("recognize").disabled = !(localMode ? localImage.ready : active) || !file || busy || exporting;
     $("resume").disabled = exporting;
     $("apiSettings").disabled = $("configure").disabled = busy;
     $("download").disabled = busy || exporting;
     $("file").disabled = busy;
-    $("resume").hidden = !last || busy;
+    $("resume").hidden = localMode || !last || busy;
 }
 $("apiSettings").onclick = $("configure").onclick = openSettings;
 $("closeSettings").onclick = $("cancelSettings").onclick = () => setting.close();
@@ -348,6 +367,7 @@ $("applySettings").onclick = () => {
         const first = primary();
         const second = $("enableReview").checked ? (reuse() ? first : vision("review")) : null;
         active = {first,second};
+        localMode = false;
         setting.close();
         refreshRoute();
         progress("");
@@ -359,6 +379,7 @@ $("applySettings").onclick = () => {
 };
 $("resetSettings").onclick = () => {
     active = null;
+    localMode = true;
     emptyFields();
     setting.close();
     refreshRoute();
@@ -401,7 +422,7 @@ function discardResult() {
     $("resume").hidden = true;
     progress("");
 }
-function appendText(text) {
+function appendText(text, stayOnImage = false) {
     const current = $("source").value;
     const next = current && !exampleId ? current + "\n\n" + text : text;
     if (next.length > 30000) {
@@ -415,7 +436,7 @@ function appendText(text) {
     }
     selectExample(null);
     $("source").value = next;
-    tab(false);
+    tab(stayOnImage);
     preview();
     $("source").scrollTop = $("source").scrollHeight;
     $("preview").scrollTop = $("preview").scrollHeight;
@@ -474,7 +495,9 @@ async function requestText(service, draft) {
     return (await response.json()).text;
 }
 async function runRecognition(retry) {
-    if (!file || !active || busy || exporting) return;
+    if (!file || busy || exporting || (localMode ? !localImage.ready : !active)) return;
+    if (localMode && retry) return;
+    if (!localMode && localImage.region && !confirm(t("框选仅用于本地识别。API 将收到整张原图，继续吗？"))) return;
     if (retry && (!active.second || !last)) return;
     if (!retry && last && !confirm(t("重新识别会替换上次核验结果，并可能再次计费。继续吗？"))) return;
     if (!retry) discardResult();
@@ -482,6 +505,16 @@ async function runRecognition(retry) {
     refreshRoute();
     notify("");
     try {
+        if (localMode) {
+            progress("正在本机识别公式…");
+            const text = await requestText({provider:"local",region:localImage.region});
+            appendText(text, true);
+            if ($("source").value.endsWith(text)) {
+                progress("已写入正文，请对照原图核对。可在「文字与公式」中修改。");
+                if (matchMedia("(max-width:800px)").matches) $("preview").scrollIntoView({block:"nearest"});
+            }
+            return;
+        }
         if (!retry) {
             progress(active.second ? "1 / 2　正在识别图片…" : "正在识别图片…");
             const draft = await requestText(active.first);
@@ -532,6 +565,7 @@ $("language").onclick = () => {
         $("feedback").classList.toggle("error", previous.error);
     }
 };
+localImage.init();
 selectExample("debt");
 refreshRoute();
 fetch("/api/status").then(r => r.json()).then(config => {

@@ -10,6 +10,7 @@ import json
 from flask import Flask, abort, request, send_file
 from werkzeug.exceptions import HTTPException
 
+import local_ocr
 import ocr
 from word_export import FormulaWordExportError, export_records_docx
 
@@ -35,7 +36,7 @@ def local_only():
 def private(response):
     response.headers["Cache-Control"] = "no-store"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'"
+        "default-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'"
     )
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
@@ -62,6 +63,17 @@ def home():
 @app.get("/api/status")
 def status():
     return {"ocr": bool(ocr.settings())}
+
+
+@app.get("/api/local")
+def local_status():
+    return local_ocr.status()
+
+
+@app.post("/api/local/install")
+def install_model():
+    local_ocr.install()
+    return local_ocr.status()
 
 
 @app.post("/api/word")
@@ -103,6 +115,10 @@ def recognize():
     if len(data) > 10 * 1024 * 1024:
         abort(413)
     draft = request.form.get("draft", "") if request.path == "/api/review" else None
+    if config.get("provider") == "local":
+        if draft is not None:
+            abort(400)
+        return {"text": local_ocr.recognize(data, config.get("region"))}
     return {"text": ocr.recognize(data, config, draft=draft)}
 
 

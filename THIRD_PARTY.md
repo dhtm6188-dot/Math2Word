@@ -14,6 +14,8 @@ The Math2Word dual license covers only material the licensors are entitled to li
 
 | 组件 · Component | 许可 · License | 用途 · Purpose |
 | --- | --- | --- |
+| [NumPy 2.4.4](https://pypi.org/project/numpy/2.4.4/) | BSD-3-Clause, 0BSD, MIT, Zlib, CC0-1.0 | 图像与张量处理 / Pixel and tensor operations |
+| [ONNX Runtime 1.24.4](https://pypi.org/project/onnxruntime/1.24.4/) | MIT | 本地推理 / Local inference |
 | [Flask 3.1.3](https://pypi.org/project/Flask/3.1.3/) | BSD-3-Clause | 本地服务 / Local server |
 | [Pillow 13.0.0](https://pypi.org/project/pillow/13.0.0/) | MIT-CMU | 图片处理 / Image preparation |
 | [Requests 2.34.2](https://pypi.org/project/requests/2.34.2/) | Apache-2.0 | 识别请求 / Vision requests |
@@ -27,3 +29,9 @@ Before distributing an installer, container or binary bundle, check the terms an
 用户自行配置的识别服务和模型受相应提供方条款约束。仓库不含模型权重或共享账户。
 
 User-configured vision services and models have their own terms. No weights or shared credentials are supplied.
+
+## 单独下载的模型 · Separately downloaded model
+
+[Pix2Text-MFR 1.5](https://huggingface.co/breezedeus/pix2text-mfr-1.5/tree/1cef9f0bdcd6a4c63df7de1311fb0894593340cc) 来自 [Pix2Text](https://github.com/breezedeus/Pix2Text) 项目。上游模型卡标明 MIT 许可。程序按需下载权重和词表，项目源码包不包含这些文件。再分发时请遵循上游许可并保留相关声明。
+
+The [upstream model card](https://huggingface.co/breezedeus/pix2text-mfr-1.5) identifies the model license as MIT. The two ONNX files and tokenizer are fetched separately on request. Keep upstream copyright and license notices if redistributing them.
