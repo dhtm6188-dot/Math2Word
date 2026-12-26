@@ -48,6 +48,19 @@ with zipfile.ZipFile(sys.argv[1]) as doc:
         }
         assert(!calls.some(([,url])=>url.includes("/model/")));
         await page.click("#photo");
+        for (const [label, guide] of [["Download local edition (ZIP)", "README.md"], ["下载本地版（ZIP）", "README.zh-CN.md"]]) {
+            const note = page.locator("#upload .localEdition");
+            assert(await note.isVisible());
+            assert.match(await note.innerText(), /API key/i);
+            const download = note.locator(".localDownload");
+            assert.equal((await download.innerText()).trim(), label);
+            assert.equal(await download.getAttribute("href"), "https://github.com/dhtm6188-dot/Math2Word/archive/refs/heads/main.zip");
+            assert((await note.locator(".localLinks a:not(.localDownload):visible").getAttribute("href")).includes(guide));
+            await page.click("#help");
+            assert.equal((await page.locator("#instructions .localDownload").innerText()).trim(), label);
+            await page.keyboard.press("Escape");
+            await page.click("#language");
+        }
         await page.click("#tryImage");
         await page.click("#installModel");
         await page.waitForFunction(()=>!document.querySelector("#recognize").hidden ||

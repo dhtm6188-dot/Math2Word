@@ -130,13 +130,31 @@ def build(archive):
         'data-zh="本地识别可能漏掉标注、错读下标，甚至把 ≥ 读成 &gt;。复杂公式若允许外发，建议用 Mathpix 识别，再由视觉模型二次核验。两次结果都要对照原图检查。">Local OCR can miss labels, misread subscripts or turn ≥ into &gt;. For complex equations you can share, consider Mathpix with a second pass by a vision model. Check both against the original.',
         'data-zh="本地识别可能漏掉标注、错读下标，甚至把 ≥ 读成 &gt;。导出前请对照原图核对。">OCR can miss labels, misread subscripts or turn ≥ into &gt;. Compare the result with the image before exporting.',
     )
+    download_note = """<aside class="localEdition" role="note">
+  <strong data-zh="想提高公式识别精度？">Need more accurate formula recognition?</strong>
+  <p data-zh="下载本地版（需 Python 3.11），在「API 设置」中填入自己的 API Key，即可使用 Mathpix 识别并配置视觉模型二次核验。服务商可能收费。">Download the local edition (Python 3.11 required). Add your own API keys in API settings to use Mathpix and a vision model for a second pass. Provider fees may apply.</p>
+  <div class="localLinks">
+    <a class="localDownload" href="https://github.com/dhtm6188-dot/Math2Word/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      <span data-zh="下载本地版（ZIP）">Download local edition (ZIP)</span>
+    </a>
+    <a class="guideEn" href="https://github.com/dhtm6188-dot/Math2Word/blob/main/README.md#local-python-edition" target="_blank" rel="noopener noreferrer">Setup guide ↗</a>
+    <a class="guideZh" href="https://github.com/dhtm6188-dot/Math2Word/blob/main/README.zh-CN.md#本地-python-版安装" target="_blank" rel="noopener noreferrer">安装指南 ↗</a>
+  </div>
+</aside>"""
+    replace(
+        '<p id="progress" role="status"></p>',
+        '<p id="progress" role="status"></p>' + download_note,
+    )
     start = html.index('<p data-zh="清晰的单条公式')
     end = html.index('<form method="dialog">', start)
     html = (
         html[:start]
         + """<p data-zh="文字、图片和 Word 文件只在浏览器里处理。刷新前请导出或复制。图片识别需额外下载约 131 MB 模型和运行组件，浏览器可能清理缓存。">Text, images and documents stay in this browser. Export or copy your work before reloading. Image OCR downloads about 131 MB of model and runtime files. Your browser may clear the cache.</p>
-<p data-zh="截图请框选单条公式。复杂命令、长公式和手写内容请人工核对。Mathpix 和二次核验可在本地 Python 版使用。">Crop screenshots to one equation. Check complex notation, long expressions and handwriting carefully. Mathpix and second-pass review are available in the Python edition.</p>
-<p><a href="https://github.com/dhtm6188-dot/Math2Word" data-zh="源码与本地版">Source and local edition</a> · <a href="./licenses/AGPL.txt">AGPL-3.0</a> · <a href="https://github.com/dhtm6188-dot/Math2Word/blob/main/THIRD_PARTY.md" data-zh="第三方许可">Third-party notices</a></p>
+<p data-zh="截图请框选单条公式。复杂命令、长公式和手写内容请人工核对。">Crop screenshots to one equation. Check complex notation, long expressions and handwriting carefully.</p>
+"""
+        + download_note
+        + """<p><a href="https://github.com/dhtm6188-dot/Math2Word" data-zh="项目源码">Source code</a> · <a href="./licenses/AGPL.txt">AGPL-3.0</a> · <a href="https://github.com/dhtm6188-dot/Math2Word/blob/main/THIRD_PARTY.md" data-zh="第三方许可">Third-party notices</a></p>
 """
         + html[end:]
     )

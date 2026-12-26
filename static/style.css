@@ -246,3 +246,13 @@ html[lang=en] .modalActions{flex-wrap:wrap}
 .sourceLink{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600;padding:6px}
 .sourceLink:hover{text-decoration:underline}
 @media(max-width:365px){.sourceLink{font-size:12px;padding:3px}}
+
+/* Shown only in the GitHub Pages edition. */
+.localEdition{margin-top:16px;padding:13px 15px;background:var(--soft);border-radius:10px;font-size:14px}
+.localEdition p{margin:4px 0 10px;font-size:13px;line-height:1.55;color:var(--ink)}
+.localLinks,.localDownload{display:flex;align-items:center}
+.localLinks{flex-wrap:wrap;gap:6px 18px}
+.localLinks a{color:var(--accent);font-size:13px;text-decoration:none}
+.localLinks a:hover,.localLinks a:focus-visible{text-decoration:underline}
+.localDownload{gap:6px;font-weight:650}
+html[lang=en] .guideZh,html[lang=zh-CN] .guideEn{display:none}
