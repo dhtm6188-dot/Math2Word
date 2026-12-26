@@ -6,22 +6,20 @@ const assert = require("node:assert/strict");
 const i18n = require("../static/i18n.js");
 const {sourceDocument} = require("../static/parser.js");
 
-for (const language of ["zh", "zh-TW", "zh-Hans-CN", "zh-HK"]) {
-    assert.equal(i18n.preferred(null, language), "zh");
+for (const saved of [undefined, null, "", "en", "unknown"]) {
+    assert.equal(i18n.preferred(saved), "en");
 }
-assert.equal(i18n.preferred("en", "zh-CN"), "en");
-assert.equal(i18n.preferred("zh", "en-US"), "zh");
-assert.equal(i18n.preferred("unknown", "fr-FR"), "en");
+assert.equal(i18n.preferred("zh"), "zh");
 
 const button = {querySelector: () => ({}), setAttribute() {}};
-const label = {textContent: "预览", getAttribute: () => "Preview"};
+const label = {textContent: "Preview", getAttribute: () => "预览"};
 const page = {
     documentElement: {},
-    querySelectorAll: selector => selector === "[data-en]" ? [label] : [],
+    querySelectorAll: selector => selector === "[data-zh]" ? [label] : [],
     getElementById: () => button
 };
 const toggle = i18n.bind(page);
-if (i18n.lang !== "en") toggle();
+assert.equal(i18n.lang, "en");
 assert.equal(page.documentElement.lang, "en");
 assert.equal(label.textContent, "Preview");
 assert.equal(i18n.count(1), "1 equation");
@@ -35,4 +33,7 @@ toggle();
 assert.equal(page.documentElement.lang, "zh-CN");
 assert.equal(label.textContent, "预览");
 assert.equal(i18n.count(1), "1 条公式");
+toggle();
+assert.equal(label.textContent, "Preview");
+assert.equal(page.documentElement.lang, "en");
 console.log("Language checks passed.");

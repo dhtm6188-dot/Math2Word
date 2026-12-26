@@ -1,27 +1,27 @@
-name: 公式或导出问题 / Conversion issue
-description: 提供脱敏示例，帮助复现解析、预览或导出问题。Share a minimal example.
+name: Conversion issue / 公式或导出问题
+description: Share a minimal example. 请提供脱敏示例。
 title: "[Bug] "
 body:
   - type: markdown
     attributes:
       value: |
-        请用自制示例替换原稿，不要上传密钥、真实用户数据或未公开文档。
         Use synthetic examples. Do not upload credentials, personal data or private documents.
+        请用自制示例替换原稿，不要上传密钥、真实用户数据或未公开文档。
   - type: textarea
     id: input
     attributes:
-      label: 最小输入和操作步骤 / Minimal input and steps
+      label: Minimal input and steps / 最小输入和操作步骤
       render: text
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: 预期和实际结果 / Expected and actual results
-      description: 请说明问题出现在预览还是 Word 文件中。Tell us whether the issue affects preview or export.
+      label: Expected and actual results / 预期和实际结果
+      description: Tell us whether the issue affects preview or export. 请说明问题出现在预览还是 Word 文件中。
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: 系统、浏览器和软件版本 / OS, browser and software versions
+      label: OS, browser and software versions / 系统、浏览器和软件版本

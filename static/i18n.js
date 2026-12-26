@@ -6,23 +6,22 @@
 
 const i18n = (() => {
     const key = "math2word.lang";
-    function preferred(saved, browser) {
-        if (saved === "zh" || saved === "en") return saved;
-        return /^zh(?:-|$)/i.test(browser || "zh") ? "zh" : "en";
+    function preferred(saved) {
+        return saved === "zh" ? "zh" : "en";
     }
 
     let saved;
     try { saved = localStorage.getItem(key); } catch { /* Storage can be disabled. */ }
-    let lang = preferred(saved, globalThis.navigator?.language);
+    let lang = preferred(saved);
 
     // Only bind explicit interface labels, never editor contents or API input values.
     function bind(root) {
         const labels = [];
         for (const attr of ["", "aria-label", "alt", "placeholder"]) {
-            const en = attr ? "data-en-" + attr : "data-en";
-            for (const node of root.querySelectorAll("[" + en + "]")) {
-                const chinese = attr ? node.getAttribute(attr) : node.textContent;
-                const english = node.getAttribute(en);
+            const zh = attr ? "data-zh-" + attr : "data-zh";
+            for (const node of root.querySelectorAll("[" + zh + "]")) {
+                const english = attr ? node.getAttribute(attr) : node.textContent;
+                const chinese = node.getAttribute(zh);
                 labels.push(() => {
                     const value = lang === "zh" ? chinese : english;
                     if (attr) node.setAttribute(attr, value);

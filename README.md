@@ -1,34 +1,32 @@
 # Math2Word
 
-[English](README.en.md) · [AGPL-3.0-only](LICENSE) · [商业授权](COMMERCIAL.md) · [参与贡献](CONTRIBUTING.md)
+**English** · [简体中文](README.zh-CN.md) · [AGPL-3.0-only](LICENSE) · [Commercial licensing](COMMERCIAL.md) · [Contributing](CONTRIBUTING.md)
 
-把中英文推导、AI 回答里的 LaTeX 和图片中的公式整理成 **可在 Word 里继续编辑的公式**。**单条公式图片识别、LaTeX 预览和 Word 导出都能在本机完成，无需账号或 API Key。** 也可选择 Mathpix 或自定义视觉模型处理图文混排。
+Turn prose and LaTeX into a Word document with **editable equations**. Paste a derivation, preview the math in your browser and download a DOCX. **Recognize a single equation from an image and export it locally without an account or API key.** Mathpix and other vision APIs remain optional for mixed pages and review.
 
-**双授权模式**　遵守 [AGPL 第 3 版](LICENSE) 即可免许可费使用。如需在闭源产品或在线服务中使用本项目且无法履行相应开源义务，请查看[商业授权说明](COMMERCIAL.md)。
+**Interface language** · Math2Word opens in English by default. Select **中文** at the top right for Simplified Chinese or **English** to switch back. Your browser remembers the choice. Your text and equations stay unchanged.
 
-**界面语言**　首次打开时，中文浏览器默认显示简体中文，其他浏览器默认显示英文。点击右上角的 **English** 或 **中文** 即可切换。浏览器会记住选择，已输入的正文和公式保持原样。
+![LaTeX source and preview of two conditional expectations with nested braces](docs/workspace-en.png)
 
-![债务与保险的边际效应，左侧为 LaTeX 源码，右侧为带上下大括号的条件期望](docs/workspace.png)
+## Try editing the equations in Word
 
-## 直接试改 Word 公式
+Download a DOCX and click an equation to change a subscript, numerator or matrix entry. Each document was exported directly from the [built-in LaTeX examples](static/examples.js). These examples demonstrate typesetting and Word conversion without running OCR.
 
-无需安装程序即可下载下列 Word 样例。点击公式，试着修改一个下标、分子或矩阵元素。每份文档都由工作台从[内置 LaTeX 示例](static/examples.js)直接导出，展示排版和转换效果，无需调用图片识别服务。
-
-| 下载 Word | 可以检查什么 |
+| Download DOCX | What to try |
 | --- | --- |
-| [债务与保险](docs/examples/debt-zh.docx) | 修改条件期望中的分母，观察两组上方标注和下方符号约束。 |
-| [偏好理论证明](docs/examples/preferences-zh.docx) | 一段完整证明包含 29 条行内公式和 1 条独立公式，覆盖偏好关系、集合和等价推导。 |
-| [约束最小二乘](docs/examples/constrained-zh.docx) | 修改分块矩阵中的元素，核对调整矩阵、约束偏差和公式编号 (3.1)、(3.2)。 |
+| [Debt and insurance](docs/examples/debt-en.docx) | Edit the denominator inside a conditional expectation and inspect the nested braces and labels. |
+| [Preference proof](docs/examples/preferences-en.docx) | Follow a proof with 30 inline equations and one display equation, including sets, preference relations and equivalences. |
+| [Restricted least squares](docs/examples/constrained-en.docx) | Change a block matrix entry and check the two annotated factors and equation numbers (3.1) and (3.2). |
 
-| 偏好理论证明 | 约束最小二乘 |
+| Preference proof | Restricted least squares |
 | --- | --- |
-| ![偏好理论正文与行内公式](docs/examples/preferences-zh-card.png) | ![分块矩阵与编号](docs/examples/constrained-zh-card.png) |
+| ![Inline equations inside a proof](docs/examples/preferences-en-card.png) | ![Block matrices and equation numbers](docs/examples/constrained-en-card.png) |
 
-## 本地启动
+## Quick start
 
-请用 Python 3.11 和近期版本的 Chrome、Edge 或 Safari。首次安装需要联网。依赖包内含 Pandoc，无需安装 Office、完整 TeX 环境或 Node.js 即可运行应用。
+Use Python 3.11 and a recent browser. The first install needs internet access. The Python dependencies include a Pandoc binary. No Word installation, TeX distribution or Node.js runtime is required to run the app.
 
-macOS 或 Linux 在项目目录运行
+### macOS and Linux
 
 ```sh
 python3.11 -m venv .venv
@@ -37,7 +35,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Windows PowerShell 在项目目录运行
+### Windows PowerShell
 
 ```powershell
 py -3.11 -m venv .venv
@@ -45,83 +43,74 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-打开 [本地工作台](http://127.0.0.1:8765/)，在顶部切换示例，再点击「导出 Word」。在终端按 Ctrl+C 停止服务。内置开发服务器只监听本机地址，请勿直接暴露到公网。
+Open [the local workspace](http://127.0.0.1:8765/). Click **Export to Word** to export the sample or **Clear** to clear it. Use Ctrl+C in your terminal to stop the server. Keep the development server on your own machine.
 
-## 使用自己的内容
-
-点击「清空」，粘贴带有 LaTeX 标记的文字。预览会实时更新。页面不保存历史，刷新前请复制或导出。
+## Try a derivation
 
 ```tex
-设样本量为 $n$，第 $i$ 个观测值为 \(x_i\)。样本均值为
-
+For observations $x_i$ with sample size \(n\), the sample mean is
 \[
 \bar{x} = \frac{1}{n}\sum_{i=1}^n x_i \tag{1}
 \]
 ```
 
-- 行内支持 `$…$` 和 `\(…\)`，独立公式支持 `$$…$$` 和 `\[…\]`。推荐显式标记公式。可直接粘贴单条 LaTeX 表达式。
-- 正文按普通文本处理，不解析整篇 Markdown、HTML 或 LaTeX 工程。若 AI 对话只复制出排版后的字符，请改用能保留 LaTeX 的复制方式。
-- 最多输入 30,000 字符，单条公式上限 12,000 字符。部分复杂宏、特殊环境或嵌套编号可能无法转换。预览和导出使用不同引擎，请核对最终结果。
-- Word 文件含原生 Office Math 对象。导出前程序会核对公式数量。数量一致不能保证数学含义或每个符号都正确。
+Use `$…$` or `\(…\)` for inline math and `$$…$$` or `\[…\]` for display math. Paste the original LaTeX delimiters, especially when copying AI answers. Prose is treated as plain text. The editor does not import full Markdown or LaTeX projects.
 
-## 离线识别图片中的公式
+The editor accepts up to 30,000 characters per document and 12,000 per equation. Complex macros may fail. KaTeX and Pandoc can render the same input differently. Check the result in Word, especially signs, indices and equation numbers. Copy or export your work before refreshing the page.
 
-**如何选择识别方式**
+## Offline image recognition
 
-- 清晰的单条公式或需要保密的图片，优先使用**本地模式**，框选后对照原图检查。
-- 遇到复杂公式、分块矩阵或图文混排，如果材料允许外发，建议在「API 设置」中选择 **Mathpix**，再开启**二次核验**并配置视觉模型。两个服务都可能收费。整图会发给 Mathpix，核验模型会收到整图和初稿。若只想发送局部，请先在应用外裁剪图片。
+**Choosing a recognition mode**
 
-**准确性说明**　离线测试中，9 张公式图都导出了可编辑的 Word 公式，但其中一条债务公式漏掉了英文标注，一处分块矩阵的下标层级也有误。另一次截图测试中，模型把 `≥` 读成了 `>`。导出成功只说明公式可以转换，不能据此判断识别准确率。
+- Use **Local formula** for a clear, isolated equation or when the image must stay on your computer.
+- For complex equations, block matrices or mixed pages, consider **Mathpix** with a vision model for a **Second pass** if you can share the material. Both services may charge fees. Mathpix receives the full image. The reviewer receives the full image and the draft. To share only a region, crop the file outside the app first.
 
-我们尚未用同一组图片对比本地模型和 Mathpix 加视觉模型的准确率。二次核验可以提供另一版结果供比较，两次识别也可能犯同样的错误。用于论文、试题或正式报告前，请逐项核对原图，尤其留意正负号、不等号、上下标和矩阵行列。
+**Accuracy limits** · All nine images in our offline test produced editable Word equations. The model missed an English label in a debt equation and put one subscript at the wrong level in a block matrix. In a separate screenshot test, it read `≥` as `>`. Export success alone cannot establish transcription accuracy.
 
-### 本地识别步骤
+We have not benchmarked the local model against Mathpix plus a vision reviewer on the same images. A second pass gives you another version to compare. Both passes can make the same mistake. Before using the result in a paper, exam or report, check signs, inequalities, indices and matrix entries against the original.
 
-1. 选择 **图片识别 → 本地公式**，首次点击 **下载本地模型**。从 Hugging Face 下载约 120 MB，完成后可以断网。已安装旧版的用户请先更新依赖并重启本地服务。
-2. 粘贴、拖入或选择图片，也可点击 **试用示例图片**。支持 PNG、JPEG、WebP，每张最大 10 MB、2000 万像素。
-3. 如果截图中有正文或多条公式，点击 **框选公式** 并拖出矩形，留全上下标和根号。点击 **使用选区 → 识别选中公式**。单条公式可直接点击 **本地识别**。
-4. 对照原图检查右侧结果。需要改动时切回 **文字与公式** 编辑 LaTeX，最后导出 Word。每次识别替换内置示例或追加到已有正文。
+### Using local OCR
 
-![本机从二次方程求根公式截图识别到排版预览](docs/local-ocr.png)
+1. Choose **Image OCR → Local formula**. Download the model once (about 120 MB from Hugging Face). If upgrading, first reinstall the dependencies and restart the server.
+2. Drop or paste a PNG, JPEG or WebP image up to 10 MB and 20 megapixels, or choose **Try sample image**. The [sample](static/formula-example.png) goes through the same inference path as other images.
+3. Click **Recognize locally** for a single equation. For a page, choose **Select formula**, drag around one equation including indices, then choose **Use selection → Recognize selection**.
+4. Compare the result with the image. Edit the LaTeX under **Text & math** before exporting. Each result replaces the example or appends to your text.
 
-本地引擎使用 [Pix2Text-MFR 1.5](https://huggingface.co/breezedeus/pix2text-mfr-1.5) 与 ONNX Runtime，通过 CPU 推理。一次处理一条公式，不会自动拆分整页正文。上面的[示例图片](static/formula-example.png)走真实识别流程。
+![A local transcription of the quadratic formula](docs/local-ocr-en.png)
 
-**隐私与安装**　图片只从浏览器传到本机服务。本地模式不调用 API 服务，也不会在失败时转到云端。下载模型只请求固定模型文件，不发送用户图片。框选只对本地模式生效，切到 API 服务后会发送整图。
+[Pix2Text-MFR 1.5](https://huggingface.co/breezedeus/pix2text-mfr-1.5) runs on CPU with ONNX Runtime. This mode recognizes one formula at a time. It does not segment full pages.
 
-可在启动前运行 `python local_ocr.py` 预下载。无法在目标电脑联网时，从[固定版本](https://huggingface.co/breezedeus/pix2text-mfr-1.5/tree/1cef9f0bdcd6a4c63df7de1311fb0894593340cc)复制 `encoder_model.onnx`、`decoder_model.onnx` 和 `tokenizer.json` 到用户主目录的 `.cache/math2word/pix2text-mfr-1.5/`。也可以用 `M2W_MODEL_DIR` 指定包含这三个文件的目录。程序会按 [local_ocr.py](local_ocr.py) 中的大小和 SHA-256 校验文件。权重不随仓库分发。
+**Privacy and setup** · In local mode, the browser sends your image only to the local server. There is no cloud fallback. The download request fetches fixed files without sending an image. Cropping applies only to local recognition. Switching to the API service sends the full image when you start recognition.
 
-## 可选的 API 识别与二次核验
+To prepare the cache, run `python local_ocr.py` on a connected machine. For manual setup, copy `encoder_model.onnx`, `decoder_model.onnx` and `tokenizer.json` from the [pinned revision](https://huggingface.co/breezedeus/pix2text-mfr-1.5/tree/1cef9f0bdcd6a4c63df7de1311fb0894593340cc) into `.cache/math2word/pix2text-mfr-1.5/` under your home directory. Alternatively, set `M2W_MODEL_DIR` to the directory containing the three files. [local_ocr.py](local_ocr.py) checks file sizes and SHA-256 digests. Model weights are downloaded separately. The real inference test runs when the model is cached.
 
-1. 需要识别图文混排或使用二次核验时，点击页面右上角的 **API 设置**，选择一种识别方式并填写凭据。
-2. 按需开启 **二次核验**。点击 **应用设置** 不会发送图片或调用服务。可选的接口测试需要确认，会向选定服务发送一张内置算式图，可能计费。
-3. 切换到 **图片识别 → API 服务**，选择、拖入或粘贴一张图片。确认页面显示的接收服务后，再点击识别按钮。支持 PNG、JPEG 和 WebP，最大 10 MB、2000 万像素。
-4. 识别结果会替换初始示例或追加到文末。可在正文中修改，再导出 Word。
+## Optional API recognition and review
 
-| 识别方式 | 需要填写 | 适用接口 |
-| --- | --- | --- |
-| Mathpix | 自己的 App ID 和 App Key | [Mathpix OCR API](https://docs.mathpix.com/reference/post-v3-text)，程序固定调用 `https://api.mathpix.com/v3/text` |
-| 自定义视觉模型 | 完整接口地址、模型名称和 API Key | 兼容 Chat Completions，支持 `image_url` 内嵌 PNG、非流式文本响应及 Bearer 认证。无需认证时密钥留空 |
-| 环境变量 | 启动前按下文配置 | 配置有效时出现此选项，可替代手动填写视觉模型 |
+Open **API settings** at the top right. Pick a provider, optionally enable **Second pass**, then click **Apply settings**. Applying settings makes no external request. Each optional connection test submits one built-in equation image after confirmation and may incur a charge.
 
-例如，本机视觉服务地址可以是 `http://127.0.0.1:8000/v1/chat/completions`。远端地址请使用 HTTPS，填写服务商提供的完整接口路径，不要将密钥拼进地址。修改地址会清空对应的密钥输入框。
+| Option | Credentials and protocol |
+| --- | --- |
+| Mathpix | Enter your App ID and App Key. The endpoint is fixed to [Mathpix v3/text](https://docs.mathpix.com/reference/post-v3-text). |
+| Custom vision model | Enter the full Chat Completions URL, model ID and API key. The endpoint must accept an inline PNG in an `image_url` part and return non-streaming text. Leave the key blank for services without authentication. |
+| Environment | Available when a vision endpoint and model were configured at startup. |
 
-![Mathpix 初识别和独立视觉模型核验的配置界面](docs/api-settings.png)
+Use HTTPS for remote services. Enter the full endpoint path, without credentials or query parameters. Changing the address clears the associated key field.
 
-### 二次核验
+![Settings for Mathpix and a separate vision reviewer](docs/api-settings-en.png)
 
-默认关闭。开启后，初次识别成功才会发出第二次请求。核验模型会同时收到处理后的图片和本次初稿，检查符号、上下标、分式、矩阵和编号。若初次识别使用 Mathpix，需另填视觉模型。若初次识别使用视觉模型，可以复用或另选一个。
+Select **Image OCR → API service** to paste, drop or choose a PNG, JPEG or WebP file up to 10 MB and 20 megapixels. Check the listed destinations before starting recognition. Images are re-encoded and resized as needed. Large images for Mathpix receive additional compression. Accepted results replace the sample or append to your document.
 
-核验不会自动改写正文。点击图片可放大，比较初稿与核验版后选择采用哪一版。关掉对比框后可从图片识别页再次打开。核验失败时可采用初稿，或选择 **仅重试核验**，无需重新调用初次识别服务。两次结果一致也可能存在错误。
+### Second pass
 
-### 密钥、隐私和费用
+Off by default. After a successful first pass, the reviewer receives the prepared image and that image's transcription. Mathpix requires a separate vision reviewer. For a custom vision service, you can reuse it or choose another model. Each call can incur fees.
 
-- 页面输入的配置仅放在当前标签页的运行内存中。刷新或关闭页面后需要重填，也可点击 **清除页面配置**。应用不会把输入的密钥写入浏览器存储或配置文件。
-- 测试、识别或核验时，浏览器把对应服务的凭据交给本机 Python 服务，由本机代为请求。请只使用自己信任的本机实例与服务商。程序不会将编辑器中已有的正文发送给识别服务。
-- 图片会校正方向、限制尺寸并重新编码，较大的 Mathpix 图片会进一步压缩。提供方可能保存输入或按请求收费。请先确认数据政策与账户额度，不要将真实凭据写入仓库、截图或 Issue。
+Click the image to enlarge it. Compare the two versions and choose **Use draft** or **Use reviewed text**. If review fails, keep the initial text or click **Retry review only** to repeat only the second request. Agreement does not guarantee accuracy.
 
-### 可选的环境变量
+### Credentials and privacy
 
-如果经常使用同一视觉服务，可在启动前设置 `M2W_OCR_URL`、`M2W_OCR_MODEL`，需要认证时另设 `M2W_OCR_KEY`。环境密钥只发给环境变量指定的地址，网页不读取其值。清除页面配置不会删除环境变量，刷新后仍默认进入本地模式，切换到「API 服务」可使用环境配置。
+Settings entered in the UI live in the current tab's memory. Refresh, close the page or click **Clear settings** to clear them. The app does not persist those keys in browser storage or files. On each test or recognition request, the browser sends only the relevant configuration to your local Python server, which contacts the selected provider. Use trusted endpoints and a trusted local installation. Existing editor content is not included. Check provider retention policies and fees before sending private material.
+
+For an optional startup default, use the following environment variables. If needed, set `M2W_OCR_KEY` separately. The environment key stays bound to its configured endpoint and is never sent to the browser. Clearing page settings does not unset environment variables. Reloading selects local recognition. Switch to API service to use the environment configuration.
 
 ```sh
 export M2W_OCR_URL=http://127.0.0.1:8000/v1/chat/completions
@@ -129,35 +118,12 @@ export M2W_OCR_MODEL=your-vision-model
 python app.py
 ```
 
-## 代码与验证
-
-- `static/parser.js` 处理分隔符、行内公式、独立公式和编号。
-- `static/app.js` 管理编辑、KaTeX 预览、图片选择与下载。
-- `word_export.py` 将结构化段落直接交给 Pandoc，再调整 Word 的编号、字体和矩阵空单元格。
-- `local_ocr.py` 管理模型下载、校验和本地推理。未缓存模型时，测试会跳过真实推理用例。
-- `ocr.py` 负责可选的图片识别接口。`app.py` 提供本机服务。
-
-开发测试额外需要 Node.js。以下测试无需连接真实识别服务。
-
-```sh
-node tests/parser.cjs
-node tests/i18n.cjs
-python -m unittest discover -s tests -v
-```
-
-## 许可证与商业授权
+## Licensing
 
 Copyright © 2026 Math2Word contributors.
 
-Math2Word 源自顶见公式识别的混排解析与 Word 导出代码。项目自有部分提供两种授权途径。
+You can use the project under the [GNU AGPL version 3 only](LICENSE), including commercially, at no license fee. If you distribute covered software, follow the applicable notice, licensing and source requirements. If you modify the program and users interact with that version over a network, prominently offer those users free access to its complete Corresponding Source under section 13.
 
-| 使用场景 | 如何获得授权 |
-| --- | --- |
-| 本地写作、教学、科研或企业办公 | 可按 [AGPL-3.0-only](LICENSE) 免费使用。普通文档不会仅因使用本工具生成就必须公开。 |
-| 分发本项目或受许可约束的修改版 | 按 AGPL 保留声明，履行适用的许可和源码提供义务。可以收费。 |
-| 修改程序后通过网络提供交互服务 | 按第 13 条向所有与修改版远程交互的用户显著提供免费获取该版本完整对应源码的途径。 |
-| 需要保留受上述义务约束的代码为闭源 | 可[洽谈付费商业授权](COMMERCIAL.md)，使用范围和费用由双方书面约定。 |
+For terms that allow a covered integration to stay proprietary, [request a separate commercial agreement](COMMERCIAL.md). Contact **[dht6331@163.com](mailto:dht6331@163.com)**. The repository itself grants no proprietary license. [Third-party components](THIRD_PARTY.md) retain their own licenses.
 
-开源授权仅适用 GNU AGPL 第 3 版。完整条款见 [LICENSE](LICENSE)。商业授权须另行取得，请联系 **[dht6331@163.com](mailto:dht6331@163.com)**。KaTeX、Pandoc 等组件各自适用[第三方许可](THIRD_PARTY.md)。
-
-欢迎通过 Issue 提交脱敏的公式样例、报告错误或建议新功能。提交代码前请阅读[贡献说明](CONTRIBUTING.md)。
+See [Contributing](CONTRIBUTING.md) for tests and the contribution process.

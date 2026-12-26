@@ -4,12 +4,12 @@ Copyright (c) 2026 Math2Word contributors
 SPDX-License-Identifier: AGPL-3.0-only
 Separate commercial terms available. See LICENSE and COMMERCIAL.md.
 -->
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b01b31">
-<title data-en="Math2Word · Equation workspace">Math2Word · 公式工作台</title>
+<title data-zh="Math2Word · 公式工作台">Math2Word · Equation workspace</title>
 <link rel="stylesheet" href="/static/style.css">
 <link rel="icon" href="/static/mark.svg">
 <script defer src="/static/katex.min.js"></script>
@@ -22,42 +22,42 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
 <body>
 <header><div class="wrap bar">
   <div class="brand"><span class="mark">∑</span>Math2Word</div>
-  <span class="local" data-en="Local workspace">本地工作台</span>
-  <button id="language" type="button" lang="en" aria-label="Switch to English">
+  <span class="local" data-zh="本地工作台">Local workspace</span>
+  <button id="language" type="button" lang="zh-CN" aria-label="切换到中文">
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
-    <span>English</span>
+    <span>中文</span>
   </button>
-  <button id="apiSettings" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></svg><span data-en="API settings">API 设置</span></button>
-  <button id="help" data-en="Help">使用说明</button>
+  <button id="apiSettings" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></svg><span data-zh="API 设置">API settings</span></button>
+  <button id="help" data-zh="使用说明">Help</button>
 </div></header>
 <main class="wrap">
-  <div class="intro"><div><h1 data-en="Equations to Word">公式转 Word</h1><p data-en="Paste text and LaTeX or import an image. Edit the exported equations directly in Word.">粘贴带公式的文字，或从图片中提取内容。导出后可在 Word 里继续编辑公式。</p></div>
-  <button id="download" class="primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-en="Export to Word">导出 Word</span></button></div>
-  <div class="examples" role="group" aria-label="载入示例" data-en-aria-label="Load example">
-    <span data-en="Examples">示例</span>
-    <button data-example="debt" data-en="Debt and insurance">债务与保险</button>
-    <button data-example="preferences" data-en="Preference proof">偏好理论证明</button>
-    <button data-example="constrained" data-en="Restricted least squares">约束最小二乘</button>
-    <button data-example="basic" data-en="Simple regression">一元回归</button>
+  <div class="intro"><div><h1 data-zh="公式转 Word">Equations to Word</h1><p data-zh="粘贴带公式的文字，或从图片中提取内容。导出后可在 Word 里继续编辑公式。">Paste text and LaTeX or import an image. Edit the exported equations directly in Word.</p></div>
+  <button id="download" class="primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-zh="导出 Word">Export to Word</span></button></div>
+  <div class="examples" role="group" aria-label="Load example" data-zh-aria-label="载入示例">
+    <span data-zh="示例">Examples</span>
+    <button data-example="debt" data-zh="债务与保险">Debt and insurance</button>
+    <button data-example="preferences" data-zh="偏好理论证明">Preference proof</button>
+    <button data-example="constrained" data-zh="约束最小二乘">Restricted least squares</button>
+    <button data-example="basic" data-zh="一元回归">Simple regression</button>
   </div>
   <div class="grid">
     <section>
       <div class="tools">
-        <div class="tabs" role="group" aria-label="输入方式" data-en-aria-label="Input type">
-          <button id="edit" class="tab" aria-pressed="true" data-en="Text &amp; math">文字与公式</button>
-          <button id="photo" class="tab" aria-pressed="false" data-en="Image OCR">图片识别</button>
+        <div class="tabs" role="group" aria-label="Input type" data-zh-aria-label="输入方式">
+          <button id="edit" class="tab" aria-pressed="true" data-zh="文字与公式">Text &amp; math</button>
+          <button id="photo" class="tab" aria-pressed="false" data-zh="图片识别">Image OCR</button>
         </div>
       </div>
       <div id="editor">
-        <textarea id="source" aria-label="输入文字与 LaTeX 公式" data-en-aria-label="Text and LaTeX equations" placeholder="粘贴 AI 回答或 LaTeX 源码…" data-en-placeholder="Paste an AI response or LaTeX here…" maxlength="30000" spellcheck="false"></textarea>
-        <div class="bottom"><span id="count"></span><button id="clear" data-en="Clear">清空</button><button id="copy" data-en="Copy source">复制源码</button></div>
+        <textarea id="source" aria-label="Text and LaTeX equations" data-zh-aria-label="输入文字与 LaTeX 公式" placeholder="Paste an AI response or LaTeX here…" data-zh-placeholder="粘贴 AI 回答或 LaTeX 源码…" maxlength="30000" spellcheck="false"></textarea>
+        <div class="bottom"><span id="count"></span><button id="clear" data-zh="清空">Clear</button><button id="copy" data-zh="复制源码">Copy source</button></div>
       </div>
       <div id="upload" hidden>
-        <div class="ocrModes" role="group" aria-label="识别方式" data-en-aria-label="Recognition mode">
-          <button id="localMode" aria-pressed="true" data-en="Local formula">本地公式</button>
-          <button id="apiMode" aria-pressed="false" data-en="API service">API 服务</button>
+        <div class="ocrModes" role="group" aria-label="Recognition mode" data-zh-aria-label="识别方式">
+          <button id="localMode" aria-pressed="true" data-zh="本地公式">Local formula</button>
+          <button id="apiMode" aria-pressed="false" data-zh="API 服务">API service</button>
         </div>
-        <label id="drop"><input id="file" type="file" accept="image/png,image/jpeg,image/webp" class="sr"><img id="thumb" alt="已选择的图片" data-en-alt="Selected image" hidden>
+        <label id="drop"><input id="file" type="file" accept="image/png,image/jpeg,image/webp" class="sr"><img id="thumb" alt="Selected image" data-zh-alt="已选择的图片" hidden>
           <svg width="54" height="52" viewBox="0 0 54 52" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="4" y="4" width="37" height="34" rx="6"/>
             <path d="m10 31 9-10 7 7 5-5 5 5"/>
@@ -65,109 +65,109 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
             <circle cx="40" cy="38" r="11" fill="white"/>
             <path class="arrow" d="M40 44V32m-5 5 5-5 5 5"/>
           </svg>
-          <span data-en="Choose, drop or paste an image">选择、拖入或粘贴图片</span><small data-en="PNG / JPEG / WebP · Up to 10 MB">PNG / JPEG / WebP · 最大 10 MB</small></label>
+          <span data-zh="选择、拖入或粘贴图片">Choose, drop or paste an image</span><small data-zh="PNG / JPEG / WebP · 最大 10 MB">PNG / JPEG / WebP · Up to 10 MB</small></label>
         <div id="offlineTools">
           <div class="imageActions">
-            <button id="tryImage" data-en="Try sample image">试用示例图片</button>
-            <button id="cropImage" data-en="Select formula" hidden>框选公式</button>
-            <button id="fullImage" data-en="Use full image" hidden>恢复整图</button>
+            <button id="tryImage" data-zh="试用示例图片">Try sample image</button>
+            <button id="cropImage" hidden data-zh="框选公式">Select formula</button>
+            <button id="fullImage" hidden data-zh="恢复整图">Use full image</button>
           </div>
           <div class="modelRow"><strong>Pix2Text-MFR 1.5</strong><span id="localState" role="status"></span></div>
-          <p data-en="Select one clear equation at a time. No API key needed. Images stay on this computer.">每次框选一条清晰的公式。无需密钥，图片只在本机处理。</p>
+          <p data-zh="每次框选一条清晰的公式。无需密钥，图片只在本机处理。">Select one clear equation at a time. No API key needed. Images stay on this computer.</p>
           <aside class="accuracy" role="note">
-            <strong data-en="Check the result">识别提示</strong>
-            <span data-en="Local OCR can miss labels, misread subscripts or turn ≥ into &gt;. For complex equations you can share, consider Mathpix with a second pass by a vision model. Check both against the original.">本地识别可能漏掉标注、错读下标，甚至把 ≥ 读成 &gt;。复杂公式若允许外发，建议用 Mathpix 识别，再由视觉模型二次核验。两次结果都要对照原图检查。</span>
+            <strong data-zh="识别提示">Check the result</strong>
+            <span data-zh="本地识别可能漏掉标注、错读下标，甚至把 ≥ 读成 &gt;。复杂公式若允许外发，建议用 Mathpix 识别，再由视觉模型二次核验。两次结果都要对照原图检查。">Local OCR can miss labels, misread subscripts or turn ≥ into &gt;. For complex equations you can share, consider Mathpix with a second pass by a vision model. Check both against the original.</span>
           </aside>
-          <button id="installModel" class="primary" hidden data-en="Download model · 120 MB">下载本地模型 · 120 MB</button>
+          <button id="installModel" class="primary" hidden data-zh="下载本地模型 · 120 MB">Download model · 120 MB</button>
           <progress id="modelProgress" max="100" value="0" hidden></progress>
         </div>
         <div id="onlineTools" hidden>
-        <div class="route"><strong id="serviceLabel" data-en="Image OCR">图片识别</strong><button id="configure" data-en="Set up API">设置 API</button></div>
-        <p id="notice"></p></div><button id="recognize" class="primary" disabled data-en="Recognize">开始识别</button>
-        <button id="resume" hidden data-en="View last review">查看上次核验结果</button><p id="progress" role="status"></p>
+        <div class="route"><strong id="serviceLabel" data-zh="图片识别">Image OCR</strong><button id="configure" data-zh="设置 API">Set up API</button></div>
+        <p id="notice"></p></div><button id="recognize" class="primary" disabled data-zh="开始识别">Recognize</button>
+        <button id="resume" hidden data-zh="查看上次核验结果">View last review</button><p id="progress" role="status"></p>
       </div>
     </section>
     <section>
-      <div class="tools"><h2 data-en="Preview">排版预览</h2><span id="total"></span></div>
+      <div class="tools"><h2 data-zh="排版预览">Preview</h2><span id="total"></span></div>
       <article id="preview"></article>
-      <div class="bottom" data-en="Text and equations keep their original order">正文与公式按原顺序导出</div>
+      <div class="bottom" data-zh="正文与公式按原顺序导出">Text and equations keep their original order</div>
     </section>
   </div>
   <div id="feedback" role="status"></div>
-  <footer><span><span data-en="Inline">行内公式</span> <code>$x_i$</code></span><span><span data-en="Display">独立公式</span> <code>$$y = ax + b$$</code></span><span><span data-en="Numbering">编号</span> <code>\tag{1}</code></span></footer>
+  <footer><span><span data-zh="行内公式">Inline</span> <code>$x_i$</code></span><span><span data-zh="独立公式">Display</span> <code>$$y = ax + b$$</code></span><span><span data-zh="编号">Numbering</span> <code>\tag{1}</code></span></footer>
 </main>
 <dialog id="cropDialog" aria-labelledby="cropTitle">
-  <h2 id="cropTitle" data-en="Select one equation">框选一条公式</h2>
-  <p data-en="Drag a rectangle around the equation. Include indices and leave out surrounding text.">在图片上拖动框选，保留上下标，避开周围正文。重新拖动可修改选区。</p>
-  <div id="cropStage"><img id="cropPicture" draggable="false" alt="待框选的图片" data-en-alt="Image to crop"><span id="selection" hidden></span></div>
+  <h2 id="cropTitle" data-zh="框选一条公式">Select one equation</h2>
+  <p data-zh="在图片上拖动框选，保留上下标，避开周围正文。重新拖动可修改选区。">Drag a rectangle around the equation. Include indices and leave out surrounding text.</p>
+  <div id="cropStage"><img id="cropPicture" draggable="false" alt="Image to crop" data-zh-alt="待框选的图片"><span id="selection" hidden></span></div>
   <div class="cropButtons">
-    <button id="cancelCrop" data-en="Cancel">取消</button>
-    <button id="applyCrop" class="primary" disabled data-en="Use selection">使用选区</button>
+    <button id="cancelCrop" data-zh="取消">Cancel</button>
+    <button id="applyCrop" class="primary" disabled data-zh="使用选区">Use selection</button>
   </div>
 </dialog>
-<dialog id="instructions"><h2 data-en="Help">使用说明</h2>
-<p data-en="Keep the LaTeX delimiters when copying from an AI chat. Use $…$ or \(…\) for inline math and $$…$$ or \[…\] for display math. You can combine several passages in one document.">从 AI 对话中复制保留 LaTeX 标记的文字。行内公式用 $…$ 或 \(…\)，独立公式用 $$…$$ 或 \[…\]。可将多段内容放入同一份文档。</p>
-<p data-en="Equations remain editable in Word. Complex expressions may look different from the preview, so check them after export. Markdown formatting stays as plain text.">导出的是 Word 原生公式。复杂命令的效果可能与预览略有不同，请在 Word 中核对。普通 Markdown 样式按文本保留。</p>
-<p data-en="For a clear, single equation, download the local model once and select the equation in your image. Check labels, indices and inequality signs against the original.">清晰的单条公式可用本地模式，首次下载模型后即可离线使用。整页截图请先框选一条公式，识别后重点核对标注、上下标和不等号。</p>
-<p data-en="For complex equations, choose Mathpix in API settings and enable Second pass with a vision model. This sends the full image to Mathpix and the image plus draft to the reviewer. Fees may apply. Both models can make the same mistake.">复杂公式可在「API 设置」中选择 Mathpix，再开启「二次核验」并配置视觉模型。整图会发送给 Mathpix，整图和初稿也会发送给核验模型，可能产生费用。两次结果一致仍可能有误。</p>
-<form method="dialog"><button class="primary" data-en="Got it">知道了</button></form></dialog>
+<dialog id="instructions"><h2 data-zh="使用说明">Help</h2>
+<p data-zh="从 AI 对话中复制保留 LaTeX 标记的文字。行内公式用 $…$ 或 \(…\)，独立公式用 $$…$$ 或 \[…\]。可将多段内容放入同一份文档。">Keep the LaTeX delimiters when copying from an AI chat. Use $…$ or \(…\) for inline math and $$…$$ or \[…\] for display math. You can combine several passages in one document.</p>
+<p data-zh="导出的是 Word 原生公式。复杂命令的效果可能与预览略有不同，请在 Word 中核对。普通 Markdown 样式按文本保留。">Equations remain editable in Word. Complex expressions may look different from the preview, so check them after export. Markdown formatting stays as plain text.</p>
+<p data-zh="清晰的单条公式可用本地模式，首次下载模型后即可离线使用。整页截图请先框选一条公式，识别后重点核对标注、上下标和不等号。">For a clear, single equation, download the local model once and select the equation in your image. Check labels, indices and inequality signs against the original.</p>
+<p data-zh="复杂公式可在「API 设置」中选择 Mathpix，再开启「二次核验」并配置视觉模型。整图会发送给 Mathpix，整图和初稿也会发送给核验模型，可能产生费用。两次结果一致仍可能有误。">For complex equations, choose Mathpix in API settings and enable Second pass with a vision model. This sends the full image to Mathpix and the image plus draft to the reviewer. Fees may apply. Both models can make the same mistake.</p>
+<form method="dialog"><button class="primary" data-zh="知道了">Got it</button></form></dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="modalTop">
-    <div><h2 id="settingsTitle" data-en="API settings">API 设置</h2><p data-en="Keys are cleared on reload. Tests, recognition and review may incur fees.">密钥仅在当前页面生效，刷新即清除。接口测试、识别和核验可能计费。</p></div>
-    <button id="closeSettings" aria-label="关闭设置" data-en-aria-label="Close settings">×</button>
+    <div><h2 id="settingsTitle" data-zh="API 设置">API settings</h2><p data-zh="密钥仅在当前页面生效，刷新即清除。接口测试、识别和核验可能计费。">Keys are cleared on reload. Tests, recognition and review may incur fees.</p></div>
+    <button id="closeSettings" aria-label="Close settings" data-zh-aria-label="关闭设置">×</button>
   </div>
   <div class="modalBody">
     <fieldset>
-      <legend data-en="Image OCR">图片识别</legend>
+      <legend data-zh="图片识别">Image OCR</legend>
       <div class="providers">
         <label><input type="radio" name="provider" value="mathpix" checked>Mathpix</label>
-        <label><input type="radio" name="provider" value="vision"><span data-en="Custom vision model">自定义视觉模型</span></label>
-        <label id="envChoice" hidden><input type="radio" name="provider" value="env"><span data-en="Environment">环境变量</span></label>
+        <label><input type="radio" name="provider" value="vision"><span data-zh="自定义视觉模型">Custom vision model</span></label>
+        <label id="envChoice" hidden><input type="radio" name="provider" value="env"><span data-zh="环境变量">Environment</span></label>
       </div>
       <div id="mathFields">
-        <p data-en="Use your Mathpix OCR API credentials to recognize text and equations.">使用 Mathpix OCR API 的应用凭据，识别中文、英文与公式。</p>
+        <p data-zh="使用 Mathpix OCR API 的应用凭据，识别中文、英文与公式。">Use your Mathpix OCR API credentials to recognize text and equations.</p>
         <div class="two">
-          <label>App ID<input id="appId" type="text" placeholder="填写 App ID" data-en-placeholder="Enter App ID" autocomplete="off" spellcheck="false"></label>
-          <label>App Key<input id="appKey" type="password" placeholder="填写 App Key" data-en-placeholder="Enter App Key" autocomplete="new-password"></label>
+          <label>App ID<input id="appId" type="text" placeholder="Enter App ID" data-zh-placeholder="填写 App ID" autocomplete="off" spellcheck="false"></label>
+          <label>App Key<input id="appKey" type="password" placeholder="Enter App Key" data-zh-placeholder="填写 App Key" autocomplete="new-password"></label>
         </div>
       </div>
       <div id="visionFields" hidden></div>
-      <p id="envInfo" hidden data-en="Uses the server’s M2W_OCR_* settings. The browser never receives the environment key.">使用本机启动时指定的 M2W_OCR_* 配置。网页不会读取环境密钥。</p>
-      <div class="testRow"><button class="probe" id="testFirst" data-en="Test recognition">测试识别接口</button><span role="status" id="firstResult"></span></div>
+      <p id="envInfo" hidden data-zh="使用本机启动时指定的 M2W_OCR_* 配置。网页不会读取环境密钥。">Uses the server’s M2W_OCR_* settings. The browser never receives the environment key.</p>
+      <div class="testRow"><button class="probe" id="testFirst" data-zh="测试识别接口">Test recognition</button><span role="status" id="firstResult"></span></div>
     </fieldset>
     <fieldset class="second">
-      <legend class="sr" data-en="Review options">二次核验选项</legend>
-      <label class="switchRow"><span data-en="Second pass">二次核验</span><input id="enableReview" role="switch" type="checkbox"></label>
-      <p data-en="Send the image and draft to a vision model for review. Additional charges may apply.">再发一次图片和初稿给视觉模型，逐项核对公式。可能额外计费。</p>
+      <legend class="sr" data-zh="二次核验选项">Review options</legend>
+      <label class="switchRow"><span data-zh="二次核验">Second pass</span><input id="enableReview" role="switch" type="checkbox"></label>
+      <p data-zh="再发一次图片和初稿给视觉模型，逐项核对公式。可能额外计费。">Send the image and draft to a vision model for review. Additional charges may apply.</p>
       <div id="reviewOptions" hidden>
-        <label id="sameRow"><input id="same" type="checkbox" checked> <span data-en="Use the same vision model for review">复用初次识别的视觉模型</span></label>
+        <label id="sameRow"><input id="same" type="checkbox" checked> <span data-zh="复用初次识别的视觉模型">Use the same vision model for review</span></label>
         <div id="reviewFields"></div>
-        <div class="testRow"><button class="probe" id="testSecond" data-en="Test review">测试核验接口</button><span role="status" id="secondResult"></span></div>
+        <div class="testRow"><button class="probe" id="testSecond" data-zh="测试核验接口">Test review</button><span role="status" id="secondResult"></span></div>
       </div>
     </fieldset>
     <div id="settingsError" class="invalid" role="alert"></div>
   </div>
-  <div class="modalActions"><button id="resetSettings" data-en="Clear settings">清除页面配置</button><button id="cancelSettings" data-en="Cancel">取消</button><button id="applySettings" class="primary" data-en="Apply settings">应用设置</button></div>
+  <div class="modalActions"><button id="resetSettings" data-zh="清除页面配置">Clear settings</button><button id="cancelSettings" data-zh="取消">Cancel</button><button id="applySettings" class="primary" data-zh="应用设置">Apply settings</button></div>
 </dialog>
 <template id="visionTemplate">
-  <p data-en="Use a Chat Completions endpoint that accepts images. Check the URL before entering your key.">支持接收图片的 Chat Completions 接口。请确认地址可信后再填密钥。</p>
-  <label><span data-en="Endpoint URL">接口地址</span><input type="url" data-field="url" placeholder="https://example.com/v1/chat/completions" autocomplete="off" spellcheck="false"></label>
+  <p data-zh="支持接收图片的 Chat Completions 接口。请确认地址可信后再填密钥。">Use a Chat Completions endpoint that accepts images. Check the URL before entering your key.</p>
+  <label><span data-zh="接口地址">Endpoint URL</span><input type="url" data-field="url" placeholder="https://example.com/v1/chat/completions" autocomplete="off" spellcheck="false"></label>
   <div class="two">
-    <label><span data-en="Model name">模型名称</span><input type="text" data-field="model" placeholder="填写服务商提供的模型 ID" data-en-placeholder="Enter model ID" autocomplete="off" spellcheck="false"></label>
-    <label>API Key<input type="password" data-field="key" autocomplete="new-password" placeholder="无需认证可留空" data-en-placeholder="Optional if no key is required"></label>
+    <label><span data-zh="模型名称">Model name</span><input type="text" data-field="model" placeholder="Enter model ID" data-zh-placeholder="填写服务商提供的模型 ID" autocomplete="off" spellcheck="false"></label>
+    <label>API Key<input type="password" data-field="key" autocomplete="new-password" placeholder="Optional if no key is required" data-zh-placeholder="无需认证可留空"></label>
   </div>
 </template>
 <dialog id="compare" aria-labelledby="compareTitle">
-  <div class="modalTop"><div><h2 id="compareTitle" data-en="Review transcription">核对识别结果</h2><p id="reviewMessage" role="status"></p></div>
-    <button id="closeCompare" aria-label="暂存结果并关闭" data-en-aria-label="Close and keep results for later">×</button></div>
+  <div class="modalTop"><div><h2 id="compareTitle" data-zh="核对识别结果">Review transcription</h2><p id="reviewMessage" role="status"></p></div>
+    <button id="closeCompare" aria-label="Close and keep results for later" data-zh-aria-label="暂存结果并关闭">×</button></div>
   <div class="modalBody">
-    <button id="zoom" aria-label="放大或缩小原图" data-en-aria-label="Zoom in or out" aria-pressed="false"><img id="originalImage" alt="本次识别的原图" data-en-alt="Original image"></button>
+    <button id="zoom" aria-label="Zoom in or out" data-zh-aria-label="放大或缩小原图" aria-pressed="false"><img id="originalImage" alt="Original image" data-zh-alt="本次识别的原图"></button>
     <div id="versions">
-      <div><h3 data-en="First pass">初次识别</h3><pre id="draftText"></pre></div>
-      <div id="verifiedColumn"><h3 data-en="Second pass">二次核验</h3><pre id="verifiedText"></pre></div>
+      <div><h3 data-zh="初次识别">First pass</h3><pre id="draftText"></pre></div>
+      <div id="verifiedColumn"><h3 data-zh="二次核验">Second pass</h3><pre id="verifiedText"></pre></div>
     </div>
   </div>
-  <div class="modalActions"><button id="retry" hidden data-en="Retry review only">仅重试核验</button><button id="useDraft" data-en="Use draft">采用初稿</button><button id="useVerified" class="primary" data-en="Use reviewed text">采用核验版</button></div>
+  <div class="modalActions"><button id="retry" hidden data-zh="仅重试核验">Retry review only</button><button id="useDraft" data-zh="采用初稿">Use draft</button><button id="useVerified" class="primary" data-zh="采用核验版">Use reviewed text</button></div>
 </dialog>
 </body>
 </html>
