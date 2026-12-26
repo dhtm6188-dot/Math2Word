@@ -23,6 +23,20 @@ ORT = "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.22.0.tgz"
 PIN = "e293551f9d36d003e293d0f2937fee7b3dfdcef76d71d1449b55e2d4157c7aea"
 
 
+def split_asset(data, expected):
+    """Keep each request small and allow retrying a single failed part."""
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError("Unexpected model content")
+    size = 4 * 1024 * 1024
+    parts = []
+    for offset in range(0, len(data), size):
+        chunk = data[offset : offset + size]
+        key = hashlib.sha256(chunk).hexdigest()
+        (OUT / "model" / (key + ".bin")).write_bytes(chunk)
+        parts.append(key)
+    return {"size": len(data), "sha256": expected, "parts": parts}
+
+
 def build(archive):
     if archive:
         raw = archive.read_bytes()
@@ -55,9 +69,8 @@ def build(archive):
     shutil.copyfile(ROOT / "static/LICENSE-KaTeX", OUT / "licenses/KaTeX.txt")
     shutil.copyfile(ROOT / "LICENSE", OUT / "licenses/AGPL.txt")
     manifest = {}
-    for name, (size, digest) in local_ocr.FILES.items():
-        shutil.copyfile(local_ocr.MODEL_DIR / name, OUT / "model" / name)
-        manifest[name] = {"size": size, "sha256": digest}
+    for name, (_, digest) in local_ocr.FILES.items():
+        manifest[name] = split_asset((local_ocr.MODEL_DIR / name).read_bytes(), digest)
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as pkg:
         js = "ort.wasm.bundle.min.mjs"
         wasm = "ort-wasm-simd-threaded.wasm"
@@ -65,11 +78,7 @@ def build(archive):
         glue = "ort-wasm-simd-threaded.mjs"
         (OUT / glue).write_bytes(pkg.extractfile("package/dist/" + glue).read())
         binary = pkg.extractfile("package/dist/" + wasm).read()
-        (OUT / "model" / wasm).write_bytes(binary)
-        manifest[wasm] = {
-            "size": len(binary),
-            "sha256": hashlib.sha256(binary).hexdigest(),
-        }
+        manifest[wasm] = split_asset(binary, hashlib.sha256(binary).hexdigest())
     worker = (
         "self.modelManifest = "
         + json.dumps(manifest)
@@ -98,7 +107,7 @@ def build(archive):
     replace(
         '<script defer src="./static/local.js">',
         """<script defer src="./word.js"></script>
-<script defer src="./browser.js"></script>
+<script defer src="./browser.js?v=2"></script>
 <script defer src="./static/local.js">""",
     )
     replace(

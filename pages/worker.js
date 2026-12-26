@@ -6,17 +6,53 @@
 
 // Keep image data in this worker. Only static runtime and model assets are fetched.
 const modelFiles = Object.keys(self.modelManifest);
-const cacheName = "math2word-ocr-" + self.modelManifest["encoder_model.onnx"].sha256.slice(0,12);
+const cacheName = "math2word-ocr-parts-" + self.modelManifest["encoder_model.onnx"].sha256.slice(0,12);
 let cache, sessions, memory;
-const url = name => new URL("model/"+name,self.location.href).href;
+const url = name => new URL("model/"+name+".bin",self.location.href).href;
 
 async function cached() {
     if (sessions || memory) return true;
     try {
         cache ||= await caches.open(cacheName);
         const keys = new Set((await cache.keys()).map(k=>k.url));
-        return modelFiles.every(name=>keys.has(url(name)));
+        return modelFiles.every(name=>self.modelManifest[name].parts.every(key=>keys.has(url(key))));
     } catch { return false; }
+}
+
+async function sha256(data) {
+    const hash=await crypto.subtle.digest("SHA-256",data);
+    return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+async function part(key,install) {
+    const path=url(key);
+    if (cache) {
+        const hit=await cache.match(path);
+        if (hit) {
+            const data=await hit.arrayBuffer();
+            if (await sha256(data)===key) return data;
+            await cache.delete(path);
+        }
+    }
+    if (!install) throw Error("missing");
+    for (let attempt=0; attempt<3; attempt++) {
+        const abort=new AbortController();
+        const timer=setTimeout(()=>abort.abort(),45000);
+        try {
+            const response=await fetch(path,{credentials:"omit",redirect:"error",
+                signal:abort.signal,cache:attempt?"reload":"default"});
+            if (!response.ok) throw Error("download");
+            const data=await response.arrayBuffer();
+            if (await sha256(data)!==key) throw Error("download");
+            if (cache) {
+                try { await cache.put(path,new Response(data)); } catch { cache=null; }
+            }
+            return data;
+        } catch {
+            if (attempt===2) throw Error("download");
+            await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+        } finally { clearTimeout(timer); }
+    }
 }
 
 async function readModel(install) {
@@ -25,32 +61,18 @@ async function readModel(install) {
     const total = Object.values(self.modelManifest).reduce((n,x)=>n+x.size,0);
     let downloaded = 0;
     for (const name of modelFiles) {
-        let response = cache && await cache.match(url(name));
-        const miss = !response;
-        if (miss) {
-            if (!install) throw Error("missing");
-            response = await fetch(url(name),{credentials:"omit",redirect:"error"});
-        }
-        if (!response.ok) throw Error("download");
         const spec=self.modelManifest[name], array=new Uint8Array(spec.size);
-        const reader=response.body.getReader();
         let offset=0;
-        while (true) {
-            const {done,value}=await reader.read();
-            if (done) break;
-            array.set(value,offset);
-            offset+=value.length;
-            downloaded+=value.length;
+        for(let i=0;i<spec.parts.length;i+=4) {
+            const chunks=await Promise.all(spec.parts.slice(i,i+4).map(key=>part(key,install)));
+            for (const chunk of chunks) {
+                array.set(new Uint8Array(chunk),offset);
+                offset+=chunk.byteLength;
+                downloaded+=chunk.byteLength;
+            }
             if (install) self.postMessage({percent: Math.min(99,Math.floor(100*downloaded/total))});
         }
-        const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",array)),x=>x.toString(16).padStart(2,"0")).join("");
-        if (offset!==spec.size || digest!==spec.sha256) {
-            if (cache) await cache.delete(url(name));
-            throw Error("missing");
-        }
-        if (miss && cache) {
-            try { await cache.put(url(name),new Response(array)); } catch { cache=null; }
-        }
+        if (offset!==spec.size || await sha256(array)!==spec.sha256) throw Error("missing");
         data[name]=array;
     }
     memory=data;

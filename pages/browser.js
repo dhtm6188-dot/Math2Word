@@ -17,7 +17,7 @@ window.browserTools = (() => {
         return new Promise((resolve,reject)=>{
             const error=code=>reject(new Error(messages[code] || (action==="install"?
                 "模型下载失败，请检查网络和浏览器存储空间后重试。":"浏览器识别失败，请换用新版 Chrome 或缩小选区。")));
-            worker ||= new Worker("./ocr-worker.js",{type:"module"});
+            worker ||= new Worker("./ocr-worker.js?v=2",{type:"module"});
             worker.onerror = () => {
                 worker.terminate();
                 worker=null;
