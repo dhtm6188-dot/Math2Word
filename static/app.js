@@ -5,38 +5,19 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const {t} = i18n;
-const samples = {zh: String.raw`一元线性回归
-
-设观测值为 $(x_i, y_i)$，样本量为 $n$。用最小二乘法拟合直线，斜率的估计量为
-
-$$
-\hat{\beta}_1 =
-\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}
-{\sum_{i=1}^{n}(x_i-\bar{x})^2}
-\tag{1}
-$$
-
-由此得到截距估计量 $\hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$。
-
-拟合值可写为
-$$\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i \tag{2}$$`,
-    en: String.raw`Simple linear regression
-
-For $n$ observations $(x_i, y_i)$, the least squares slope is
-
-$$
-\hat{\beta}_1 =
-\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}
-{\sum_{i=1}^{n}(x_i-\bar{x})^2}
-\tag{1}
-$$
-
-The estimated intercept is $\hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$.
-
-The fitted values are
-$$\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i \tag{2}$$`
-};
-let showingSample = true;
+let exampleId = null;
+const exampleButtons = document.querySelectorAll("[data-example]");
+function selectExample(id) {
+    if (!id && !exampleId) return;
+    exampleId = id;
+    for (const button of exampleButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.example === id));
+    }
+    if (!id) return;
+    $("source").value = examples[id][i18n.lang];
+    $("source").scrollTop = $("preview").scrollTop = 0;
+    preview();
+}
 let feedback, stage;
 let file, busy = false,
     pending;
@@ -58,7 +39,15 @@ function renderMath(node, latex, display) {
             maxSize: 30,
             strict: "ignore"
         });
-        node.append(wrapper.querySelector("math"));
+        const math = wrapper.querySelector("math");
+        // MathML Core browsers may ignore mathvariant="double-struck".
+        const variants = {C:"ℂ", H:"ℍ", N:"ℕ", P:"ℙ", Q:"ℚ", R:"ℝ", Z:"ℤ"};
+        for (const mi of math.querySelectorAll('mi[mathvariant="double-struck"]')) {
+            mi.textContent = mi.textContent.replace(/[A-Z]/g, c =>
+                variants[c] || String.fromCodePoint(0x1D538 + c.charCodeAt(0) - 65));
+            mi.setAttribute("mathvariant", "normal");
+        }
+        node.append(math);
         return true;
     } catch {
         const code = document.createElement("code");
@@ -68,6 +57,23 @@ function renderMath(node, latex, display) {
         return false;
     }
 }
+
+// Fit display equations to the preview column. Very long expressions can still scroll.
+function fitEquations() {
+    for (const row of $("preview").querySelectorAll(".math")) {
+        const math = row.querySelector("math");
+        if (!math || !row.clientWidth) continue;
+        math.style.fontSize = "";
+        const width = row.clientWidth - (row.querySelector(".number")?.offsetWidth || 0)
+            - (row.children.length > 1 ? parseFloat(getComputedStyle(row).columnGap) : 0);
+        const natural = math.getBoundingClientRect().width;
+        if (natural > width) {
+            const size = parseFloat(getComputedStyle(math).fontSize);
+            math.style.fontSize = Math.max(13, Math.floor(size * (width - 2) / natural)) + "px";
+        }
+    }
+}
+new ResizeObserver(fitEquations).observe($("preview"));
 
 function preview() {
     clearTimeout(pending);
@@ -82,7 +88,12 @@ function preview() {
         if (block.type === "formula") {
             row.className = "math";
             valid = renderMath(row, block.latex, true) && valid;
-            if (block.label) row.append("(" + block.label + ")");
+            if (block.label) {
+                const label = document.createElement("span");
+                label.className = "number";
+                label.textContent = "(" + block.label + ")";
+                row.append(label);
+            }
         } else if (block.runs) {
             for (const run of block.runs) {
                 if (run.type === "text") row.append(run.text);
@@ -91,6 +102,7 @@ function preview() {
         } else row.textContent = block.text || t("未转换公式");
         $("preview").append(row);
     }
+    fitEquations();
     if (!doc.ok) $("preview").textContent = t(doc.source ? doc.message : "输入内容后将在这里预览。");
     if (doc.unresolved.length || !doc.ok) notify(doc.source ? doc.message : "", true);
     else notify(valid ? "" : "红色部分无法预览，导出时将尝试转换，请核对结果。", !valid);
@@ -141,12 +153,12 @@ async function post(url, body, json = false) {
     return response;
 }
 $("source").oninput = () => {
-    showingSample = false;
+    selectExample(null);
     clearTimeout(pending);
     pending = setTimeout(preview, 150);
 };
 $("source").onpaste = e => {
-    if (!e.clipboardData.files.length && showingSample && $("source").selectionStart === $("source").selectionEnd) {
+    if (!e.clipboardData.files.length && exampleId && $("source").selectionStart === $("source").selectionEnd) {
         $("source").select();
     }
     if (!e.clipboardData.files.length && $("source").value.length - ($("source").selectionEnd - $("source").selectionStart) + e.clipboardData.getData("text/plain").length > 30000) {
@@ -158,19 +170,19 @@ $("edit").onclick = () => tab(false);
 $("photo").onclick = () => tab(true);
 $("help").onclick = () => $("instructions").showModal();
 $("clear").onclick = () => {
-    if ($("source").value && !showingSample && !confirm(t("清空当前内容？"))) return;
-    showingSample = false;
+    if ($("source").value && !exampleId && !confirm(t("清空当前内容？"))) return;
+    selectExample(null);
     $("source").value = "";
     preview();
     $("source").focus();
 };
-$("sample").onclick = () => {
-    if ($("source").value && !showingSample && !confirm(t("用示例替换现有内容？"))) return;
-    tab(false);
-    showingSample = true;
-    $("source").value = samples[i18n.lang];
-    preview();
-};
+for (const button of exampleButtons) {
+    button.onclick = () => {
+        if ($("source").value && !exampleId && !confirm(t("用示例替换现有内容？"))) return;
+        tab(false);
+        selectExample(button.dataset.example);
+    };
+}
 $("copy").onclick = async () => {
     try {
         await navigator.clipboard.writeText($("source").value);
@@ -391,7 +403,7 @@ function discardResult() {
 }
 function appendText(text) {
     const current = $("source").value;
-    const next = current && !showingSample ? current + "\n\n" + text : text;
+    const next = current && !exampleId ? current + "\n\n" + text : text;
     if (next.length > 30000) {
         const link = document.createElement("a");
         link.href = URL.createObjectURL(new Blob([text], {type:"text/plain"}));
@@ -401,7 +413,7 @@ function appendText(text) {
         progress("追加后超出长度限制，识别结果已单独下载。", true);
         return;
     }
-    showingSample = false;
+    selectExample(null);
     $("source").value = next;
     tab(false);
     preview();
@@ -508,7 +520,7 @@ $("language").onclick = () => {
     const previous = feedback;
     const scroll = $("preview").scrollTop;
     switchLanguage();
-    if (showingSample) $("source").value = samples[i18n.lang];
+    if (exampleId) $("source").value = examples[exampleId][i18n.lang];
     preview();
     $("preview").scrollTop = scroll;
     refreshRoute();
@@ -520,8 +532,7 @@ $("language").onclick = () => {
         $("feedback").classList.toggle("error", previous.error);
     }
 };
-$("source").value = samples[i18n.lang];
-preview();
+selectExample("debt");
 refreshRoute();
 fetch("/api/status").then(r => r.json()).then(config => {
     envAvailable = !!config.ocr;

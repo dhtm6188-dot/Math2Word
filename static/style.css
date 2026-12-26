@@ -34,14 +34,14 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}
 .brand{font-size:22px;letter-spacing:-.7px;gap:10px;font-weight:700}
 .mark{border-radius:10px;background:var(--accent);color:var(--surface);width:36px;text-align:center;font:26px/36px Georgia}
 .local{font-size:13px;color:var(--accent);border-left:1px solid var(--line);padding-left:16px}
-#sample,#total,#clear{margin-left:auto}
-.intro{margin:40px 0 26px;gap:18px;justify-content:space-between}
+#total,#clear{margin-left:auto}
+.intro{margin:30px 0 18px;gap:18px;justify-content:space-between}
 h1,h2,p{margin:0}
 h1{font-size:31px;line-height:1.3;letter-spacing:-.8px}
 p{color:var(--muted);margin-top:9px}
 .primary{background:var(--accent);color:var(--surface);justify-content:center;gap:9px;font-size:15px;font-weight:600;padding:12px 23px;border-radius:9px}
 button.primary:not(:disabled):hover{background:var(--accent-hover);color:var(--surface)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid{display:grid;grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);gap:20px}
 section,dialog{background:var(--surface);border-radius:15px;border:1px solid var(--border);box-shadow:var(--panel-shadow);min-width:0;overflow:hidden}
 .tools{height:64px;border-bottom:1px solid var(--line);padding:0 18px;gap:5px}
 .tabs,.providers{padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
@@ -53,10 +53,11 @@ h2{font-size:16px;margin-left:8px}
 .bottom{border-top:1px solid var(--line);height:52px;padding:0 21px;gap:4px}
 textarea,article{display:block;width:100%;height:clamp(365px,51vh,730px);overflow:auto;padding:27px 28px;border:none;resize:none}
 textarea{font:15px/1.9 "SFMono-Regular",Consolas,monospace;color:var(--ink)}
-article{font:18px/2 Georgia,"Songti SC","SimSun",serif;white-space:pre-wrap;overflow-wrap:anywhere}
-article div{margin-bottom:14px}
-.math{display:flex;align-items:center;overflow:auto;gap:14px;padding:12px 0 16px}
-.math math{margin:auto;flex-shrink:0;font-size:1.2em}
+article{font:18px/1.65 Georgia,"Songti SC","SimSun",serif;white-space:pre-wrap;overflow-wrap:anywhere}
+article div{margin-bottom:10px}
+.math{display:flex;align-items:center;overflow:auto;gap:14px;padding:8px 0 12px}
+.math math{margin:auto;flex-shrink:0;font-size:1.35em}
+.math .number{flex:none}
 .indent{text-indent:2em}
 #feedback{color:var(--accent);margin-top:14px}
 #feedback.error,.invalid{color:var(--error)}
@@ -156,7 +157,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 
 @media(max-width:365px){
   .tools{padding:0 6px}
-  .tabs .tab,#sample{padding-inline:6px;font-size:13px}
+  .tabs .tab{padding-inline:6px;font-size:13px}
   #help,#apiSettings{font-size:13px;padding-inline:5px}
   .brand{gap:6px;font-size:17px}
 }
@@ -178,7 +179,7 @@ html[lang=en] .modalActions{flex-wrap:wrap}
   .brand{gap:6px;font-size:17px}
   .mark{width:30px;font:22px/30px Georgia;border-radius:8px}
   html[lang=en] .tools{padding:0 6px;gap:3px}
-  html[lang=en] .tab,html[lang=en] #sample{padding-inline:7px;font-size:13px}
+  html[lang=en] .tab{padding-inline:7px;font-size:13px}
   html[lang=en] .bottom{padding-inline:14px}
   html[lang=en] .bottom button{font-size:13px;padding-inline:5px}
   html[lang=en] .modalActions{gap:2px;padding-inline:9px}
@@ -190,7 +191,24 @@ html[lang=en] .modalActions{flex-wrap:wrap}
   #language[lang=en]::after{content:"EN"}
   .brand{font-size:16px;gap:4px}
   .mark{width:26px;font:20px/26px Georgia}
-  html[lang=en] .tab,html[lang=en] #sample{font-size:12px;padding-inline:4px}
+  html[lang=en] .tab{font-size:12px;padding-inline:4px}
   .math{font-size:15px;gap:5px}
   .math math{font-size:1.1em}
+}
+
+.examples{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 19px}
+.examples>span{font-size:13px;color:var(--muted);padding-right:7px}
+.examples button{font-size:14px;font-weight:500;padding:6px 13px;border:1px solid transparent;border-radius:8px;color:var(--ink)}
+.examples button[aria-pressed=true]{color:var(--accent);border-color:#ebcdd3;background:var(--surface);font-weight:600}
+@media(min-width:801px){
+  textarea,article{height:clamp(410px,calc(100dvh - 438px),780px);padding:22px 24px}
+  textarea{font-size:14px;line-height:1.8}
+}
+@media(max-width:660px){
+  article{height:440px;font-size:16px}
+  .examples{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+  .examples>span{display:none}
+  .examples button{background:var(--card);border-color:var(--line);padding:7px 2px;font-size:13px}
+  .examples button[aria-pressed=true]{background:var(--soft)}
+  html[lang=en] .examples button{font-size:12px;white-space:normal}
 }

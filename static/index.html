@@ -15,6 +15,7 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
 <script defer src="/static/katex.min.js"></script>
 <script defer src="/static/i18n.js"></script>
 <script defer src="/static/parser.js"></script>
+<script defer src="/static/examples.js"></script>
 <script defer src="/static/app.js"></script>
 </head>
 <body>
@@ -31,6 +32,13 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
 <main class="wrap">
   <div class="intro"><div><h1 data-en="Equations to Word">公式转 Word</h1><p data-en="Paste text and LaTeX or import an image. Edit the exported equations directly in Word.">粘贴带公式的文字，或从图片中提取内容。导出后可在 Word 里继续编辑公式。</p></div>
   <button id="download" class="primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-en="Export to Word">导出 Word</span></button></div>
+  <div class="examples" role="group" aria-label="载入示例" data-en-aria-label="Load example">
+    <span data-en="Examples">示例</span>
+    <button data-example="debt" data-en="Debt and insurance">债务与保险</button>
+    <button data-example="preferences" data-en="Preference proof">偏好理论证明</button>
+    <button data-example="constrained" data-en="Restricted least squares">约束最小二乘</button>
+    <button data-example="basic" data-en="Simple regression">一元回归</button>
+  </div>
   <div class="grid">
     <section>
       <div class="tools">
@@ -38,7 +46,6 @@ Separate commercial terms available. See LICENSE and COMMERCIAL.md.
           <button id="edit" class="tab" aria-pressed="true" data-en="Text &amp; math">文字与公式</button>
           <button id="photo" class="tab" aria-pressed="false" data-en="Image OCR">图片识别</button>
         </div>
-        <button id="sample" data-en="Load example">载入示例</button>
       </div>
       <div id="editor">
         <textarea id="source" aria-label="输入文字与 LaTeX 公式" data-en-aria-label="Text and LaTeX equations" placeholder="粘贴 AI 回答或 LaTeX 源码…" data-en-placeholder="Paste an AI response or LaTeX here…" maxlength="30000" spellcheck="false"></textarea>

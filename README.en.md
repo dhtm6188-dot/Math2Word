@@ -6,7 +6,21 @@ Turn prose and LaTeX into a Word document with **editable equations**. Paste a d
 
 **Interface language** · Chinese browsers start in Simplified Chinese. Other browsers start in English. Select **English** or **中文** at the top right to switch without reloading. Your browser remembers your choice. Switching languages leaves your own text and equations unchanged.
 
-![An example regression derivation with inline math and numbered equations](docs/workspace-en.png)
+![LaTeX source and preview of two conditional expectations with nested braces](docs/workspace-en.png)
+
+## Try editing the equations in Word
+
+Download a DOCX and click an equation to change a subscript, numerator or matrix entry. Each document was exported directly from the [built-in LaTeX examples](static/examples.js). These examples demonstrate typesetting and Word conversion without running OCR.
+
+| Download DOCX | What to try |
+| --- | --- |
+| [Debt and insurance](docs/examples/debt-en.docx) | Edit the denominator inside a conditional expectation and inspect the nested braces and labels. |
+| [Preference proof](docs/examples/preferences-en.docx) | Follow a proof with 30 inline equations and one display equation, including sets, preference relations and equivalences. |
+| [Restricted least squares](docs/examples/constrained-en.docx) | Change a block matrix entry and check the two annotated factors and equation numbers (3.1) and (3.2). |
+
+| Preference proof | Restricted least squares |
+| --- | --- |
+| ![Inline equations inside a proof](docs/examples/preferences-en-card.png) | ![Block matrices and equation numbers](docs/examples/constrained-en-card.png) |
 
 ## Quick start
 
